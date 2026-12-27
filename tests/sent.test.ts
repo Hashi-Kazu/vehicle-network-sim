@@ -163,6 +163,15 @@ describe('異常', () => {
       expect(r.got.frames.filter((f) => f.ok).length).toBeGreaterThanOrEqual(6);
       for (const f of r.got.frames.filter((x) => x.ok) as SentFrame[]) expect(f.nibbles.slice(1, -1)).toEqual([1, 2, 3, 4, 5, 6]);
     });
+  test('ニブルの数が違うフレームに、CRCの不適合を付けない', () => {
+    for (const fault of ['nibble-extra', 'nibble-missing'])
+      for (const pauseMode of ['none', 'fixed']) {
+        const r = run({ pauseMode }, { count: 8, fault, from: 3 });
+        const i = r.got.frames.findIndex((f) => !f.ok);
+        expect(verdict('SENT-09', r, i), `${fault} ${pauseMode}`).toBe('判定不可');
+        expect(verdict('SENT-15', r, i), `${fault} ${pauseMode}`).toBe('適合');
+      }
+  });
   test('[SENT-02][SENT-11] tickのずれ+22%は、受信できるが送信側の要件に合わない', () => {
     const r = run({}, { fault: 'tick-over' });
     expect(r.first.ok).toBe(true);

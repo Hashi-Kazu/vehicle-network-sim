@@ -163,7 +163,11 @@ function measure(signal: Signal, reception: Reception, index: number, settings: 
     const right = crc4(f.nibbles.slice(1, -1), 'recommended');
     out['SENT-09'] = [at(f.crc.got - right, `受信 ${f.crc.got} / 推奨方式 ${right}`, ...crcAt)];
     out['SENT-14'] = [at(f.crc.got - f.crc.expected, f.crc.got === f.crc.expected ? '一致 → 受け入れ' : `不一致 → ${has('crc') ? '使わない' : '受け入れ'}`, ...crcAt, !has('crc') && !has('nibble-count'))];
-    if (has('nibble-count')) delete out['SENT-14'];
+    if (has('nibble-count')) {
+      // 数がずれると、どれがCRCか決まらない
+      out['SENT-09'] = [at(null, 'ニブルの数が違うので、CRCの場所が決まりません', ...crcAt)];
+      delete out['SENT-14'];
+    }
   }
   const counted = has('nibble-count') ? 1 : complete ? 0 : null;
   out['SENT-15'] = [at(counted, counted === null ? 'フレームの途中で受信をやめました' : counted ? '過不足あり → 異常と判定' : '過不足なし → 受け入れ', f.start, f.end, counted === null ? undefined : !counted)];
@@ -232,7 +236,7 @@ export const sent: Protocol = {
     { id: 'sync-range', label: '同期が範囲外 +30%', what: '送信側のtickを、公称値より30%長くしました。', why: '同期パルスが、受信側の範囲±25%を外れました。', fix: '送信側のクロックか、受信側のtickの設定を確かめます。' },
     { id: 'sync-step', label: '同期の急な変化 +3%', what: '途中のフレームだけ、tickを3%長くしました。', why: '1つ1つは範囲内でも、直前の同期パルスとの差が1/64(1.5625%)を超えています。', fix: '連続送信で、フレームの間の差を見ます。', sequence: true },
     { id: 'nibble-range', label: 'ニブルの長さが範囲外', what: 'データの1個目を30 tickにしました。', why: 'ニブルは12〜27 tickです。30 tickに対応する値はありません。', fix: 'エッジの欠けや、送信側のタイマーの誤りを疑います。' },
-    { id: 'nibble-missing', label: 'ニブルが1個足りない', what: '最後のデータを送らずに、CRCを送りました。', why: '決めた数のニブルがそろう前に、次の同期パルスが来ました。', fix: '送信側と受信側で、データの数の取り決めを確かめます。' },
+    { id: 'nibble-missing', label: 'ニブルが1個足りない', what: '最後のデータを送らずに、CRCを送りました。', why: '決めた数のニブルがそろう前に、次の同期パルスが来ました。', fix: '送信側と受信側で、データの数の取り決めを確かめます。', sequence: true },
     { id: 'nibble-extra', label: 'ニブルが1個多い', what: 'CRCの前に、余分なニブルを送りました。', why: 'CRCの次に来るはずの同期パルス(またはポーズ)の代わりに、ニブルが続きました。', fix: '送信側と受信側で、データの数の取り決めを確かめます。' },
     { id: 'open', label: '断線', what: 'データの途中で信号線が切れました。', why: 'プルアップでHighのままになり、立ち下がりが来ません。', fix: '一定の時間エッジが来ないことを、受信側で監視します。' },
     { id: 'short', label: 'GNDへの短絡', what: 'データの途中で、信号線がGNDに触れました。', why: 'Lowのままになり、立ち下がりが来ません。', fix: 'Highのまま止まる断線と、分けて記録すると原因を絞れます。' },

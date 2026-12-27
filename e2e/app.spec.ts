@@ -195,6 +195,13 @@ test('CAN FD: CANとの比較が出て、FDFを外すとCANのフレームにな
   await expect(page.getByRole('region', { name: '受信結果' })).not.toContainText('CAN FD');
 });
 
+test('SENT: ニブルが足りない異常は、次の同期が来る連続送信で見せる', async ({ page }) => {
+  await open(page, 'sent/lab');
+  await page.getByRole('button', { name: 'ニブルが1個足りない' }).click();
+  await expect(page.getByRole('button', { name: '連続送信', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('region', { name: '受信結果' })).toContainText('ニブルの数が足りません');
+});
+
 test('不正な入力は説明が出て、直前の正しい波形が残り、再読み込みしても壊れない', async ({ page }) => {
   await open(page, 'sent/lab');
   const data = page.getByLabel('データ(ニブル、0〜15)');
