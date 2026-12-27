@@ -27,7 +27,7 @@ export interface Props {
   highlight?: [number, number] | null;
   onSelect?: (id: string) => void;
   /** スタッフビットの場所。「S」の印を付ける */
-  stuff?: [number, number][];
+  stuff?: [start: number, end: number, mark: string][];
   /** クイズでは、区間の名前と値を隠す */
   labels?: boolean;
 }
@@ -175,10 +175,10 @@ export default function Wave({ signal, segments, ghost, home, unit, selected, hi
                 </g>
               );
             })}
-            {labels && stuff.filter(([a, b]) => b > t0 && a < t1).map(([a, b]) => (
+            {labels && stuff.filter(([a, b]) => b > t0 && a < t1).map(([a, b, mark]) => (
               <g key={a} className="stuff">
                 <rect x={x(a)} width={Math.max(1, x(b) - x(a))} y={TOP} height={PLOT} />
-                {x(b) - x(a) > 9 && <text x={(x(a) + x(b)) / 2} y={TOP + PLOT - 3} textAnchor="middle">S</text>}
+                {x(b) - x(a) > 9 && <text x={(x(a) + x(b)) / 2} y={TOP + PLOT - 3} textAnchor="middle">{mark}</text>}
               </g>
             ))}
             {highlight && <rect className="mark" x={x(highlight[0])} width={Math.max(3, x(highlight[1]) - x(highlight[0]))} y={TOP} height={PLOT} data-testid="mark" />}
@@ -203,6 +203,7 @@ export default function Wave({ signal, segments, ghost, home, unit, selected, hi
         <p className="legend">
           {signal.traces.length > 1 && signal.traces.map((t, i) => <span key={t.name}><i style={{ background: TRACE_COLORS[i] }} />{t.name}</span>)}
           {labels && stuff.length > 0 && <span><i className="s">S</i>スタッフビット</span>}
+          {labels && stuff.some((s) => s[2] === 'F') && <span><i className="s">F</i>固定スタッフビット</span>}
           {ghost && <span><i className="dash" />正常なときの波形</span>}
         </p>
       )}

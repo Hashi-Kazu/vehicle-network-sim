@@ -69,12 +69,21 @@ export interface Transmission {
     segments: Segment[];
     faulty: boolean;
     /** スタッフビットの場所 */
-    stuff?: [number, number][];
+    stuff?: [start: number, end: number, mark: string][];
     /** ノードの中の値。波形からは直接見えないので、受信側の判定とは分けて見せる */
     nodes?: { label: string; text: string }[];
-    /** 2台が同時に送ったときの、ビットごとの記録 */
-    table?: { title: string; note: string; head: string[]; rows: string[][] };
+    /** 波形の下に出す表(順番争いの記録、CANとの比較) */
+    tables?: Table[];
   }[];
+}
+
+export interface Table {
+  title: string;
+  note: string;
+  head: string[];
+  rows: string[][];
+  /** 目立たせる行 */
+  mark?: number[];
 }
 
 export type Value = number | string | boolean | number[];

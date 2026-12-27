@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test as base, type Page } from '@playwright/test';
 
 /** できあがった方式。src/protocols/index.ts と合わせる */
-const READY = ['sent', 'lin', 'can'];
+const READY = ['sent', 'lin', 'can', 'canfd'];
 const NAMES: Record<string, string> = { sent: 'SENT', lin: 'LIN', can: 'CAN', canfd: 'CAN FD' };
 const json = (path: string) => JSON.parse(readFileSync(`src/data/${path}`, 'utf8'));
 interface Quiz { id: string; title: string; choices: string[]; answer: string; hints: string[]; explain: string }
@@ -180,6 +180,19 @@ test('CAN: 2台同時送信の勝敗が表に出て、誤りが続くとバス�
   const list = page.getByRole('region', { name: 'フレームの一覧' });
   await expect(list).toContainText('エラーパッシブ');
   await expect(list.getByText('バスオフになった').first()).toBeAttached();
+});
+
+test('CAN FD: CANとの比較が出て、FDFを外すとCANのフレームになる', async ({ page }) => {
+  await open(page, 'canfd/lab');
+  await page.getByTestId('sample-long').click();
+  const table = page.getByRole('region', { name: 'CANとの比較' });
+  await expect(table.getByRole('row', { name: 'フレームの数 8 1' })).toBeVisible();
+  // 64byteのままCANにはできない
+  await page.getByLabel('CAN FDで送る(FDF = 1)').uncheck();
+  await expect(page.getByRole('alert')).toContainText('8byteまで');
+  await page.getByTestId('sample-classic').click();
+  await expect(page.getByRole('region', { name: '受信結果' })).toContainText('形式CAN');
+  await expect(page.getByRole('region', { name: '受信結果' })).not.toContainText('CAN FD');
 });
 
 test('不正な入力は説明が出て、直前の正しい波形が残り、再読み込みしても壊れない', async ({ page }) => {

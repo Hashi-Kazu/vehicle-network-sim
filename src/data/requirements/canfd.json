@@ -1,1 +1,691 @@
-[]
+[
+  {
+    "id": "FD-01",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "はじめと終わりの区間の速さは最大1Mbit/s",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": 1000,
+    "unit": "kbit/s",
+    "sources": [
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "2章、5章",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "1章",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-02",
+    "standard": "ISO 11898-2:2016",
+    "clause": "",
+    "text": "データ区間の速さの上限",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Features(2Mbit/s、G付きは5Mbit/s)",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2517FD データシート",
+        "where": "Features(8Mbit/s)",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2517FD-External-CAN-FD-Controller-with-SPI-Interface-20005688B.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "product",
+    "note": "トランシーバとコントローラの両方で決まります。"
+  },
+  {
+    "id": "FD-03",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "ドミナントの差動電圧(CANH − CANL)は1.5～3V",
+    "side": "tx",
+    "min": 1.5,
+    "typ": 2,
+    "max": 3,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Driver Electrical Characteristics",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D13",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-04",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "ドミナントのCANHは2.75～4.5V",
+    "side": "tx",
+    "min": 2.75,
+    "typ": 3.5,
+    "max": 4.5,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Driver Electrical Characteristics",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D10",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "標準の3.5Vは代表値です。"
+  },
+  {
+    "id": "FD-05",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "ドミナントのCANLは0.5～2.25V",
+    "side": "tx",
+    "min": 0.5,
+    "typ": 1.5,
+    "max": 2.25,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Driver Electrical Characteristics",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D11",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "標準の1.5Vは代表値です。"
+  },
+  {
+    "id": "FD-06",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "リセッシブの差動電圧(出力)は-0.5～0.05V",
+    "side": "tx",
+    "min": -0.5,
+    "typ": 0,
+    "max": 0.05,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D12",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "TIのTCAN1042は-0.12～0.012Vで、この範囲に入ります。"
+  },
+  {
+    "id": "FD-07",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "SOFからデータの終わりまで、同じ値が5bit続いたら反対の値を1bit入れる",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "CTU CAN FD IP core",
+        "where": "mac_bit_stuffing.vhd",
+        "url": "https://github.com/Blebowski/CTU-CAN-FD"
+      },
+      {
+        "title": "Bosch US10083149B2",
+        "where": "Description",
+        "url": "https://patents.google.com/patent/US10083149B2/en"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "データの最後で5bit続いたときは入れません。次の固定スタッフビットが反対の値になります。"
+  },
+  {
+    "id": "FD-08",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "CRCの前に、動的スタッフビットの数(mod 8)をグレイコードとパリティの4bitで送る",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "CiA CRC in CAN frames",
+        "where": "Stuff Count",
+        "url": "https://www.can-cia.org/can-knowledge/cyclic-redundancy-check-crc-in-can-frames"
+      },
+      {
+        "title": "CTU CAN FD IP core",
+        "where": "mac_crc_top.vhd、mac_bit_stuffing.vhd",
+        "url": "https://github.com/Blebowski/CTU-CAN-FD"
+      },
+      {
+        "title": "Microchip DS70005340B",
+        "where": "2.1 Figure 2-4",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-09",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "Stuff Countの前と、その後の4bitごとに、直前のビットの反対を入れる",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "CiA CRC in CAN frames",
+        "where": "CRC-17、CRC-21",
+        "url": "https://www.can-cia.org/can-knowledge/cyclic-redundancy-check-crc-in-can-frames"
+      },
+      {
+        "title": "CTU CAN FD IP core",
+        "where": "mac_bit_stuffing.vhd",
+        "url": "https://github.com/Blebowski/CTU-CAN-FD"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "CRC17では6個、CRC21では7個です。"
+  },
+  {
+    "id": "FD-10",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "16byte以下はCRC17(0x3685B)、20byte以上はCRC21(0x302899)。初期値は最上位だけ1で、動的スタッフビットとStuff Countを含めて計算する",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "差",
+    "sources": [
+      {
+        "title": "CiA CRC in CAN frames",
+        "where": "CRC-17、CRC-21",
+        "url": "https://www.can-cia.org/can-knowledge/cyclic-redundancy-check-crc-in-can-frames"
+      },
+      {
+        "title": "CTU CAN FD IP core",
+        "where": "mac_crc_top.vhd",
+        "url": "https://github.com/Blebowski/CTU-CAN-FD"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "CiAのページのCRC17の式にはx^3がありませんが、誤記とみています。"
+  },
+  {
+    "id": "FD-11",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "CRCデリミタ、ACKデリミタ、EOF(7bit)はリセッシブ",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.1",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "3.1.1、4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-12",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "RRSとresは0を送る",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "",
+    "sources": [
+      {
+        "title": "Bosch M_CAN User's Manual",
+        "where": "3.1.3",
+        "url": "https://www.bosch-semiconductors.com/media/ip_modules/pdf_2/m_can/mcan_users_manual_v331.pdf"
+      },
+      {
+        "title": "Microchip DS70005340B",
+        "where": "Figure 2-2、2-3",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "MicrochipのCAN FDモジュールは、設定により、RRSをIDの12bit目に使うこともできます。"
+  },
+  {
+    "id": "FD-13",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "DLC 9～15は、12、16、20、24、32、48、64byteを表す",
+    "side": "tx",
+    "min": 0,
+    "typ": null,
+    "max": 64,
+    "unit": "byte",
+    "sources": [
+      {
+        "title": "Bosch M_CAN User's Manual",
+        "where": "Table 54",
+        "url": "https://www.bosch-semiconductors.com/media/ip_modules/pdf_2/m_can/mcan_users_manual_v331.pdf"
+      },
+      {
+        "title": "Microchip DS70005340B",
+        "where": "Table 2-1",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-14",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "送信側がエラーパッシブなら、ESIを1にする",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [
+      {
+        "title": "Bosch M_CAN User's Manual",
+        "where": "3.1.3",
+        "url": "https://www.bosch-semiconductors.com/media/ip_modules/pdf_2/m_can/mcan_users_manual_v331.pdf"
+      },
+      {
+        "title": "Microchip DS70005340B",
+        "where": "5.2.5",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "エラーアクティブのノードが1を送ることも許されます。"
+  },
+  {
+    "id": "FD-15",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "BRSのサンプル点で速さを切り替え、CRCデリミタのサンプル点かエラーで元に戻す",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [
+      {
+        "title": "Bosch M_CAN User's Manual",
+        "where": "3.1.3、3.1.4.1",
+        "url": "https://www.bosch-semiconductors.com/media/ip_modules/pdf_2/m_can/mcan_users_manual_v331.pdf"
+      },
+      {
+        "title": "Microchip DS70005340B",
+        "where": "2.0の注、6章",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-16",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "フレームの間に、リセッシブを3bit以上あける",
+    "side": "tx",
+    "min": 3,
+    "typ": null,
+    "max": null,
+    "unit": "bit",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.5",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "TI SLOA101は、EOFと合わせた7bitの間隔として説明しています。"
+  },
+  {
+    "id": "FD-17",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "エラーフラグは元の速さで送る。重なったドミナントは6～12bit",
+    "side": "tx",
+    "min": 6,
+    "typ": null,
+    "max": 12,
+    "unit": "bit",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.3",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      },
+      {
+        "title": "Microchip DS70005340B",
+        "where": "2.0の注",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-18",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "エラーフラグの後に、リセッシブ8bitのエラーデリミタを送る",
+    "side": "tx",
+    "min": 8,
+    "typ": null,
+    "max": null,
+    "unit": "bit",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.3",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "波形では、続く3bitの間隔と区別できません。8bit以上あることを確かめます。"
+  },
+  {
+    "id": "FD-19",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "差動電圧0.9V以上をドミナントとして受信する",
+    "side": "rx",
+    "min": 0.9,
+    "typ": null,
+    "max": null,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Receiver Electrical Characteristics",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D18",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-20",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "差動電圧0.5V以下をリセッシブとして受信する",
+    "side": "rx",
+    "min": null,
+    "typ": null,
+    "max": 0.5,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Receiver Electrical Characteristics",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D17",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-21",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "動的スタッフの区間で、同じ値が6bit続いたらスタッフエラーとする",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "CTU CAN FD IP core",
+        "where": "mac_bit_stuffing.vhd",
+        "url": "https://github.com/Blebowski/CTU-CAN-FD"
+      },
+      {
+        "title": "ST RM0440",
+        "where": "FDCAN_PSR(LEC)",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0440-stm32g4-series-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-22",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "固定スタッフビットが直前のビットと同じなら、フォームエラーとする",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "ST RM0440",
+        "where": "FDCAN_PSR(DLEC)",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0440-stm32g4-series-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "STのFDCANはBosch M_CANを使っているため、M_CANのマニュアルと合わせて1件と数えます。"
+  },
+  {
+    "id": "FD-23",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "Stuff CountかCRCが合わないフレームを使わない",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "CiA CRC in CAN frames",
+        "where": "Stuff Count",
+        "url": "https://www.can-cia.org/can-knowledge/cyclic-redundancy-check-crc-in-can-frames"
+      },
+      {
+        "title": "Bosch US10083149B2",
+        "where": "Description",
+        "url": "https://patents.google.com/patent/US10083149B2/en"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-24",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "正しく受信したノードは、ACKスロットでドミナントを返す",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.1、6.1",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "3.1.1",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "0はドミナント、1はリセッシブです。"
+  },
+  {
+    "id": "FD-25",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "固定の区間の値が違ったらフォームエラーとする",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 6.1",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "FD-26",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "TECかRECが128以上でエラーパッシブ、TECが256以上でバスオフになる",
+    "side": "tx",
+    "min": 128,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 7章 規則9",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "Microchip MCP2517FD データシート",
+        "where": "CiTREC(TEC > 127)",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2517FD-External-CAN-FD-Controller-with-SPI-Interface-20005688B.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "CANと同じです。ノードの中の値なので、波形では測れません。フレームの一覧で確かめます。"
+  },
+  {
+    "id": "FD-27",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "IDの割り付け、2つの速さ、サンプル点、送信側の遅れの補正(TDC)",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [],
+    "status": "none",
+    "basis": "product",
+    "note": "車両や製品ごとの取り決めです。このアプリでは、遅れはないものとしています。"
+  },
+  {
+    "id": "FD-28",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "トランシーバの遅れはなく、ACKは1bitだけで判定する。ずれは全部合わせ直す",
+    "side": "rx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [],
+    "status": "none",
+    "basis": "simplified",
+    "note": "実物では、遅れを見込んで2bitまでのACKを受け付けます。"
+  }
+]

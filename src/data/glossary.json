@@ -202,5 +202,41 @@
     "en": "Sample point",
     "text": "1bitの中で、値を読む位置。始まりからの割合で表します。",
     "where": "CAN、CAN FD"
+  },
+  {
+    "term": "FDF",
+    "en": "FD Format",
+    "text": "1ならCAN FDのフレームであることを示すビット。",
+    "where": "CAN FD"
+  },
+  {
+    "term": "BRS",
+    "en": "Bit Rate Switch",
+    "text": "1ならデータの間だけ速くすることを示すビット。",
+    "where": "CAN FD"
+  },
+  {
+    "term": "ESI",
+    "en": "Error State Indicator",
+    "text": "送信側がエラーパッシブなら1になるビット。",
+    "where": "CAN FD"
+  },
+  {
+    "term": "固定スタッフビット",
+    "en": "Fixed stuff bit",
+    "text": "CAN FDのCRCの部分に、4bitごとに入れる、直前のビットの反対の値。",
+    "where": "CAN FD"
+  },
+  {
+    "term": "Stuff Count",
+    "en": "Stuff Count",
+    "text": "データの終わりまでに入れたスタッフビットの数。グレイコード3bitとパリティ1bitで送ります。",
+    "where": "CAN FD"
+  },
+  {
+    "term": "TDC",
+    "en": "Transmitter Delay Compensation",
+    "text": "速いデータ区間で、送信側が自分の信号の遅れを見込んで線を読む仕組み。このアプリでは扱いません。",
+    "where": "CAN FD"
   }
 ]

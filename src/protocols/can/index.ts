@@ -1,7 +1,7 @@
 import { limits } from '../../core/requirements';
-import type { Config, Measured, Protocol, Reception, Run, Segment, Signal, Transmission } from '../../core/types';
+import type { Config, Measured, Protocol, Reception, Run, Segment, Signal, Table, Transmission } from '../../core/types';
 import { hex, num, Pen, trace } from '../../core/wave';
-import { attempt, type Attempt } from './bus';
+import { attempt, type Attempt, type Timing } from './bus';
 import { buildCan, type Built, type FrameSpec, type WireBit } from './frame';
 import { DETECT, Node } from './node';
 import { canRx, fieldName, receiveCan, type CanFrame } from './receive';
@@ -9,10 +9,10 @@ import { canRx, fieldName, receiveCan, type CanFrame } from './receive';
 export const VOLTS = { recessive: [2.5, 2.5], dominant: [3.5, 1.5] } as const;
 
 const KIND: Record<string, Segment['kind']> = {
-  sof: 'sync', id: 'id', srr: 'ctrl', ide: 'ctrl', idx: 'id', rtr: 'ctrl', r1: 'ctrl', r0: 'ctrl', dlc: 'ctrl', crc: 'check', crcdel: 'end', ack: 'ack', ackdel: 'end', eof: 'end',
+  sof: 'sync', id: 'id', srr: 'ctrl', ide: 'ctrl', idx: 'id', rtr: 'ctrl', r1: 'ctrl', r0: 'ctrl', dlc: 'ctrl', rrs: 'ctrl', fdf: 'ctrl', res: 'ctrl', brs: 'ctrl', esi: 'ctrl', sc: 'check', crc: 'check', crcdel: 'end', ack: 'ack', ackdel: 'end', eof: 'end',
   flag: 'error', passive: 'error', wait: 'error', delimiter: 'idle', intermission: 'idle', suspend: 'idle', off: 'error', idle: 'idle',
 };
-const MEANING: Record<string, string> = {
+export const MEANING: Record<string, string> = {
   sof: 'Start of Frame。リセッシブからドミナントへの変化で、全ノードがビットの始まりを合わせます。',
   id: 'メッセージの種類を表す番号です。小さいほど優先されます。',
   srr: '拡張IDのときに、標準IDのRTRの位置に置く1です。',
@@ -34,28 +34,31 @@ const MEANING: Record<string, string> = {
 };
 export const DATA_MEANING = (n: number) => `データの${n}byte目です。上の位のビット(MSB)から送ります。`;
 
-const bitText = (wire: WireBit[]) => wire.map((b) => (b.stuff ? `[${b.bit}]` : b.bit)).join('');
+/** [ ]は動的、{ }は固定のスタッフビット */
+export const bitText = (wire: WireBit[]) => wire.map((b) => (b.fixed ? `{${b.bit}}` : b.stuff ? `[${b.bit}]` : b.bit)).join('');
+type Describe = (field: string, built: Built, spec: FrameSpec) => { value: string; how?: string[] } | null;
 
 /** 記録したビットを、同じ区間ごとにまとめる */
-export function segmentsOf(n: number, a: Attempt, times: number[], built: Built, spec: FrameSpec, value: (field: string, built: Built, spec: FrameSpec) => { value: string; meaning?: string; how?: string[] } | null): Segment[] {
+function segmentsOf(n: number, x: Attempt, offset: number, built: Built, spec: FrameSpec, value: Describe, meaning: Record<string, string>): Segment[] {
   const out: Segment[] = [];
-  for (let i = 0; i < a.bits.length; ) {
-    const label = a.bits[i].label;
+  for (let i = 0; i < x.bits.length; ) {
+    const label = x.bits[i].label;
     let k = i;
-    while (k < a.bits.length && a.bits[k].label === label) k++;
-    const part = a.bits.slice(i, k);
+    while (k < x.bits.length && x.bits[k].label === label) k++;
     const own = built.wire.filter((w) => w.field === label);
     const known = value(label, built, spec);
-    const stuffed = own.filter((w) => w.stuff).length;
-    const cut = own.length > 0 && part.length < own.length;
+    const dynamic = own.filter((w) => w.stuff && !w.fixed).length;
+    const fixed = own.filter((w) => w.fixed).length;
+    const cut = own.length > 0 && k - i < own.length;
     out.push({
-      id: `${n}-${out.length}`, name: fieldName(label), kind: label.startsWith('data') ? 'data' : KIND[label] ?? 'idle', start: times[i], end: times[k],
-      value: own.length ? known?.value ?? `${own[0].bit}` : `${part.length}bit`,
-      meaning: known?.meaning ?? (label.startsWith('data') ? DATA_MEANING(Number(label.slice(4)) + 1) : MEANING[label] ?? ''),
+      id: `${n}-${out.length}`, name: fieldName(label), kind: label.startsWith('data') ? 'data' : KIND[label] ?? 'idle', start: offset + x.bits[i].start, end: offset + x.bits[k - 1].end,
+      value: own.length ? known?.value ?? `${own[0].bit}` : `${k - i}bit`,
+      meaning: label.startsWith('data') ? DATA_MEANING(Number(label.slice(4)) + 1) : meaning[label] ?? '',
       how: [
         ...(own.length ? [`送ったビット: ${bitText(own)}`] : []),
-        ...(stuffed ? [`[ ]はスタッフビット。同じ値が5bit続いた後に、${stuffed}個入れています`] : []),
-        ...(cut ? [`途中でエラーになり、${part.length}bitで打ち切られました`] : []),
+        ...(dynamic ? [`[ ]はスタッフビット。同じ値が5bit続いた後に、${dynamic}個入れています`] : []),
+        ...(fixed ? [`{ }は固定スタッフビット。4bitごとに、直前のビットの反対を入れます`] : []),
+        ...(cut ? [`途中でエラーになり、${k - i}bitで打ち切られました`] : []),
         ...(known?.how ?? []),
       ],
     });
@@ -64,7 +67,7 @@ export function segmentsOf(n: number, a: Attempt, times: number[], built: Built,
   return out;
 }
 
-function describe(field: string, built: Built, f: FrameSpec): { value: string; how?: string[] } | null {
+export function describe(field: string, built: Built, f: FrameSpec): { value: string; how?: string[] } | null {
   if (field === 'id') return f.ext ? { value: `上位11bit ${hex(f.id >>> 18, 3)}`, how: [`ID全体は ${hex(f.id, 8)}`] } : { value: hex(f.id, 3) };
   if (field === 'idx') return { value: `下位18bit ${hex(f.id & 0x3ffff, 5)}`, how: [`ID全体は ${hex(f.id, 8)}`] };
   if (field === 'dlc') return { value: `${f.data.length}` };
@@ -78,13 +81,14 @@ const nodeColumns = (a: Attempt) => [
   { label: 'B TEC', text: `${a.b.tec}` }, { label: 'B REC', text: `${a.b.rec}` }, { label: 'Bの状態', text: a.b.status },
   { label: 'Aで起きたこと', text: a.a.events.join('、') || '—' }, { label: 'Bで起きたこと', text: a.b.events.join('、') || '—' },
 ];
-export function contestTable(a: Attempt) {
+export function contestTable(a: Attempt): Table | undefined {
   if (a.first !== 'both' || !a.contest.length) return undefined;
   const loser = a.contest[a.contest.length - 1].lost;
   return {
     title: '2台同時送信の順番争い(Arbitration)',
     note: loser ? `ノード${loser}は、1を送ったのに線が0だったので、送信をやめて受信に回りました。ノード${loser === 'A' ? 'B' : 'A'}のフレームは、壊れずに続きます。` : '争っている間に勝敗がつきませんでした。',
     head: ['区間', 'Aが送った値', 'Bが送った値', '線の値', '結果'],
+    mark: loser ? [a.contest.length - 1] : [],
     rows: a.contest.map((c) => [`${fieldName(c.field)}${c.stuff ? '(スタッフ)' : ''}`, `${c.a}`, `${c.b}`, `${c.bus}`, c.lost ? `${c.lost}が負け` : '続ける']),
   };
 }
@@ -95,17 +99,43 @@ export function flipPosition(wire: WireBit[]): number {
   const inData = find((b) => b.field.startsWith('data') && b.bit === 1 && !b.stuff);
   return inData >= 0 ? inData : find((b) => b.field === 'crc' && b.bit === 1 && !b.stuff);
 }
-/** スタッフの規則を破ったフレーム。順番争いの後のスタッフビットを反転する。無ければ、CRCの区間を0で埋める */
+/** スタッフの規則を破ったフレーム。順番争いの後のスタッフビットを反転する。無ければ、0を7bit続ける */
 export function breakStuff(wire: WireBit[]): WireBit[] {
   const out = wire.map((b) => ({ ...b }));
   const after = out.findIndex((b) => b.field === 'r0' || b.field === 'fdf');
-  const s = out.findIndex((b, i) => i > after && b.stuff);
+  const s = out.findIndex((b, i) => i > after && b.stuff && !b.fixed);
+  const from = out[after].field === 'fdf' ? after + 1 : out.findIndex((b) => b.field === 'crc');
   if (s >= 0) out[s].bit = (1 - out[s].bit) as 0 | 1;
-  else out.filter((b) => b.field === 'crc').slice(0, 7).forEach((b) => (b.bit = 0));
+  else for (let i = 0; i < 7; i++) out[from + i].bit = 0;
   return out;
 }
 
-export function draw(attempts: Attempt[], bitUs: (a: Attempt, i: number) => number, gap: number): { signal: Signal; starts: number[]; times: number[][] } {
+/** 方式ごとに違うところ */
+export interface Kit {
+  /** CAN FDを読めるノードか */
+  fd: boolean;
+  timing: (c: Config) => Timing;
+  /** ノードが送るフレーム。passive は、送る時点でエラーパッシブか */
+  spec: (c: Config, who: 'A' | 'B', data: number[], passive: boolean) => FrameSpec;
+  /** フレームの組み立てで起こす異常 */
+  wrong: (fault: string | null) => { crc?: number; count?: number };
+  /** できたフレームを書き換える異常 */
+  alter: (fault: string | null, wire: WireBit[]) => WireBit[];
+  describe: Describe;
+  meaning: Record<string, string>;
+  tables?: (c: Config, spec: FrameSpec, built: Built) => Table[];
+}
+
+/** 2台のノードを動かして、線の電圧を作る */
+export function simulate(c: Config, run: Run, kit: Kit): Transmission {
+  const a = new Node('A', Number(c.tec), Number(c.rec), kit.fd);
+  const b = new Node('B', 0, 0, kit.fd);
+  const everyone: ('A' | 'B')[] = c.arb ? ['A', 'B'] : ['A'];
+  const base = c.data as number[];
+  const scale = 1 / (1 + Number(c.baudError) / 100);
+  const t = kit.timing(c);
+  const timing = { ...t, nominal: t.nominal * scale, data: t.data * scale };
+  const unit = timing.nominal;
   const h = new Pen();
   const l = new Pen();
   const level = (bus: 0 | 1, us: number) => {
@@ -113,75 +143,69 @@ export function draw(attempts: Attempt[], bitUs: (a: Attempt, i: number) => numb
     h.hold(vh, us);
     l.hold(vl, us);
   };
-  level(1, gap * 5);
-  const starts: number[] = [];
-  const times: number[][] = [];
-  for (const a of attempts) {
-    starts.push(h.time);
-    const t: number[] = [];
-    a.bits.forEach((b, i) => {
-      t.push(h.time);
-      level(b.bus, bitUs(a, i));
-    });
-    t.push(h.time);
-    times.push(t);
-  }
-  level(1, gap * 12);
-  return { signal: { traces: [{ name: 'CANH', points: h.points }, { name: 'CANL', points: l.points }], end: h.time }, starts, times };
-}
-
-function transmit(c: Config, run: Run): Transmission {
-  const a = new Node('A', Number(c.tec), Number(c.rec));
-  const b = new Node('B');
-  const both = !!c.arb;
-  const base = c.data as number[];
+  level(1, unit * 5);
   let sent = 0;
-  let waiting = both ? ['A', 'B'] : ['A'];
-  const specs: FrameSpec[] = [];
-  const builts: Built[] = [];
-  const attempts: Attempt[] = [];
+  let waiting = everyone;
+  const frames: Transmission['frames'] = [];
   for (let n = 0; n < run.count; n++) {
-    const fault = run.fault && n >= run.from && n < run.from + run.length ? run.fault : null;
+    const faulty = !!run.fault && n >= run.from && n < run.from + run.length;
+    const fault = faulty ? run.fault : null;
     const data = [...base];
     if (c.count && data.length) data[data.length - 1] = (data[data.length - 1] + sent) & 255;
-    const specA: FrameSpec = { id: Number(c.id), ext: !!c.ext, data };
-    const specB: FrameSpec = { id: Number(c.idB), ext: !!c.extB, data: [0xb0, 0x0b] };
-    const A = buildCan(specA, fault === 'crc' ? 1 : 0);
-    const B = buildCan(specB, fault === 'crc' ? 1 : 0);
+    const specs = { A: kit.spec(c, 'A', data, a.passive), B: kit.spec(c, 'B', [0xb0, 0x0b], b.passive) };
     // 異常は、このとき送り切るはずのほうに入れる
-    const useB = waiting.includes('B') && (!waiting.includes('A') || wins(specB, specA));
-    const target = useB ? B : A;
-    let wire = target.wire;
-    if (fault === 'stuff') wire = breakStuff(wire);
-    if (fault === 'form') wire = wire.map((w) => (w.field === 'crcdel' ? { ...w, bit: 0 } : w));
-    const wires = { a: waiting.includes('A') ? (useB ? A.wire : wire) : null, b: waiting.includes('B') ? (useB ? wire : B.wire) : null };
-    const got = attempt(a, b, wires, { flipAt: fault === 'bit' ? flipPosition(wire) : undefined, alone: fault === 'ack' });
+    const who = waiting.includes('B') && (!waiting.includes('A') || wins(specs.B, specs.A)) ? 'B' : 'A';
+    const spec = specs[who];
+    const built = buildCan(spec, kit.wrong(fault));
+    built.wire = fault === 'stuff' ? breakStuff(built.wire) : kit.alter(fault, built.wire);
+    // 返事をする相手がいない異常では、もう1台を線から外す
+    const absent = fault === 'ack' ? (who === 'A' ? 'B' : 'A') : undefined;
+    const wire = (x: 'A' | 'B') => (!waiting.includes(x) || absent === x ? null : x === who ? built.wire : buildCan(specs[x]).wire);
+    const got = attempt(a, b, { a: wire('A'), b: wire('B') }, timing, { absent, flip: fault === 'bit' ? { node: who, at: flipPosition(built.wire) } : undefined });
     if (got.winner) {
       waiting = waiting.filter((w) => w !== got.winner);
       if (!waiting.length) {
-        waiting = both ? ['A', 'B'] : ['A'];
+        waiting = everyone;
         sent++;
       }
       // 見やすいように、成功した後は少し空ける
-      for (let i = 0; i < 8; i++) got.bits.push({ bus: 1, label: 'idle', stuff: false });
+      got.bits.push({ start: got.end, end: got.end + unit * 8, label: 'idle', stuff: null });
+      got.end += unit * 8;
     }
-    attempts.push(got);
-    specs.push(useB ? specB : specA);
-    builts.push({ ...target, wire });
+    const offset = h.time;
+    let bus: 0 | 1 = 1;
+    let from = 0;
+    for (const [time, value] of [...got.levels, [got.end, 1] as [number, 0 | 1]]) {
+      if (time > from) level(bus, time - from);
+      from = time;
+      bus = value;
+    }
+    const contest = contestTable(got);
+    frames.push({
+      start: offset, end: offset + got.end, label: `${n + 1}`, faulty,
+      segments: segmentsOf(n, got, offset, built, spec, kit.describe, kit.meaning),
+      stuff: got.bits.flatMap((q) => (q.stuff ? [[offset + q.start, offset + q.end, q.stuff] as [number, number, string]] : [])),
+      nodes: nodeColumns(got),
+      tables: [...(contest ? [contest] : []), ...(kit.tables?.(c, spec, built) ?? [])],
+    });
   }
-  const bitUs = 1000 / Number(c.baud) / (1 + Number(c.baudError) / 100);
-  const { signal, starts, times } = draw(attempts, () => bitUs, bitUs);
-  return {
-    signal,
-    frames: attempts.map((x, n) => ({
-      start: starts[n], end: times[n][times[n].length - 1], label: `${n + 1}`, faulty: !!run.fault && n >= run.from && n < run.from + run.length,
-      segments: segmentsOf(n, x, times[n], builts[n], specs[n], describe),
-      stuff: x.bits.flatMap((q, i) => (q.stuff ? [[times[n][i], times[n][i + 1]] as [number, number]] : [])),
-      nodes: nodeColumns(x),
-      table: contestTable(x),
-    })),
-  };
+  level(1, unit * 12);
+  return { signal: { traces: [{ name: 'CANH', points: h.points }, { name: 'CANL', points: l.points }], end: h.time }, frames };
 }
+
+const CAN_KIT: Kit = {
+  fd: false,
+  timing: (c) => ({ nominal: 1000 / Number(c.baud), data: 1000 / Number(c.baud), sample: 0.8, sampleData: 0.8 }),
+  spec: (c, who, data) => (who === 'A' ? { id: Number(c.id), ext: !!c.ext, data } : { id: Number(c.idB), ext: !!c.extB, data }),
+  wrong: (fault) => (fault === 'crc' ? { crc: 1 } : {}),
+  alter: breakForm,
+  describe,
+  meaning: MEANING,
+};
+export function breakForm(fault: string | null, wire: WireBit[]): WireBit[] {
+  return fault === 'form' ? wire.map((w) => (w.field === 'crcdel' ? { ...w, bit: 0 } : w)) : wire;
+}
+
 /** 線の上で先に0を出すほうが勝つ */
 export function wins(x: FrameSpec, y: FrameSpec): boolean {
   const key = (f: FrameSpec) => (f.ext ? (f.id >>> 18) * 2 ** 21 + 2 ** 20 + 2 ** 19 + (f.id & 0x3ffff) * 2 : f.id * 2 ** 21);
@@ -262,6 +286,9 @@ export function measureErrors(reception: Reception, index: number, f: CanFrame, 
   return out;
 }
 
+/** CAN FDで、送信側がエラーアクティブだと分かっているか */
+export const activeSender = (f: CanFrame) => f.parser.fd && !f.parser.esi && f.parser.log.some((b) => b.field === 'esi' && !b.stuff);
+
 /**
  * 送信側がスタッフの規則を守ったか。6bit続いた値は、規則違反のほかに、だれかのエラーフラグのこともある。
  * エラーフラグなら、受信側は6bit目で気付いて7〜12bit目に自分のフラグを重ねるので、ドミナントは12bitで終わる。
@@ -270,8 +297,10 @@ export function measureErrors(reception: Reception, index: number, f: CanFrame, 
 export function measureStuff(f: CanFrame, nominal: number): Measured {
   const p = f.parser;
   const n = p.log.length;
-  if (p.error?.code !== 'stuff') return at(0, `スタッフビット ${p.log.filter((b) => b.stuff).length}個、違反なし`, f.start, f.times[n]);
+  if (p.error?.code !== 'stuff') return at(0, `スタッフビット ${p.log.filter((b) => b.stuff && !b.fixed).length}個、違反なし`, f.start, f.times[n]);
   const where: [number, number] = [f.times[Math.max(0, n - 6)], f.times[n]];
+  // ESIが0なら送信側のエラーフラグはドミナントなので、リセッシブの6bitはフラグではない
+  if (p.log[n - 1].bit === 1 && activeSender(f)) return at(1, '1が6bit続きました。ESIが0なので、エラーフラグではありません', ...where);
   const dominant = p.log[n - 1].bit === 0 && f.flag ? Math.round((f.flag.end - f.times[Math.max(0, n - 6)]) / nominal) : 0;
   if (dominant > 12) return at(1, `0が${dominant}bit続きました。エラーフラグだけなら12bitまでです`, ...where);
   return at(null, '6bit続いた値が、規則違反か、エラーフラグか、波形だけでは分かりません', ...where);
@@ -365,7 +394,7 @@ export const can: Protocol = {
   ],
   faults: FAULTS,
   check: canCheck,
-  transmit,
+  transmit: (c, run) => simulate(c, run, CAN_KIT),
   rxSettings,
   receive: (signal, rx) => receiveCan(signal, canRx(rx)),
   measure,

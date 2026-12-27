@@ -80,7 +80,7 @@ describe('順番争い', () => {
       const x = run({ arb: true, id, idB, data: [1, 2] }, { count: 2 });
       expect(x.codes).toEqual([]);
       expect((x.got.frames as CanFrame[]).map((f) => f.parser.id)).toEqual([Math.min(id, idB), Math.max(id, idB)]);
-      expect(x.tx.frames[0].table!.rows.at(-1)!.at(-1)).toBe(id < idB ? 'Bが負け' : 'Aが負け');
+      expect(x.tx.frames[0].tables![0].rows.at(-1)!.at(-1)).toBe(id < idB ? 'Bが負け' : 'Aが負け');
     }
   });
   test('上位11bitが同じなら、標準IDが拡張IDに勝つ', () => {
@@ -90,7 +90,7 @@ describe('順番争い', () => {
     expect(wins({ id: 0x123, ext: false, data: [] }, { id: 0x123 * 2 ** 18, ext: true, data: [] })).toBe(true);
   });
   test('争いの表は、ビットごとの値と線の値(0が勝つ)を示す', () => {
-    const rows = run({ arb: true }).tx.frames[0].table!.rows;
+    const rows = run({ arb: true }).tx.frames[0].tables![0].rows;
     for (const [, a, b, bus] of rows) expect(bus).toBe(a === '1' && b === '1' ? '1' : '0');
   });
 });
@@ -144,6 +144,13 @@ test('[CAN-06] 外からの乱れによるビット誤りを、送信側の違�
     const bad = Object.entries(m).filter(([id, v]) => judge(requirement(id), v, false).verdict === '不適合').map(([id]) => id);
     expect(bad, JSON.stringify(r.c)).toEqual([]);
   }
+});
+
+test('2台同時送信とACKなし: Bが送る番でも、Aを外してBがACKなしに気付く', () => {
+  const r = run({ arb: true, id: 0x123, idB: 0x120 }, { fault: 'ack', count: 3 });
+  expect(node(r, 0, 'Bで起きたこと')).toBe('ACKなし');
+  expect(r.got.frames.map((f) => f.ok)).toEqual([false, true, true]);
+  expect((r.got.frames as CanFrame[]).map((f) => f.parser.id)).toEqual([0x120, 0x120, 0x123]);
 });
 
 describe('誤りの計数(Bosch CAN 2.0 7章)', () => {
@@ -210,7 +217,7 @@ describe('誤りの計数(Bosch CAN 2.0 7章)', () => {
   test.each([[1, 0], [127, 126], [128, 119], [135, 119], [0, 0]])('[CAN-18] REC %i で受信に成功すると %i になる', (before, after) => {
     const a = new Node('A');
     const b = new Node('B', 0, before);
-    attempt(a, b, { a: buildCan({ id: 1, ext: false, data: [5] }).wire, b: null }, {});
+    attempt(a, b, { a: buildCan({ id: 1, ext: false, data: [5] }).wire, b: null }, { nominal: 2, data: 2, sample: 0.8, sampleData: 0.8 });
     expect(b.rec).toBe(after);
   });
 });

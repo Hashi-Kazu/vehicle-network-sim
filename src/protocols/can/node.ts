@@ -21,8 +21,10 @@ export class Node {
   private lastBit: Bit | null = null;
   private passiveFlag = false;
   private ackOnly = false;
+  /** 送信中に、データ区間の速さで送っている */
+  private txFast = false;
 
-  constructor(readonly name: string, public tec = 0, public rec = 0) {}
+  constructor(readonly name: string, public tec = 0, public rec = 0, private readonly fd = false) {}
 
   get passive() {
     return this.tec >= limits('CAN-20').min || this.rec >= limits('CAN-20').min;
@@ -39,6 +41,11 @@ export class Node {
     return this.state === 'frame' && this.role === 'tx' ? this.wire[this.pos] : null;
   }
 
+  /** いまデータ区間の速さで動いているか。フレームの外では、いつも元の速さ */
+  get fast() {
+    return this.state === 'frame' && (this.role === 'tx' ? this.txFast : this.parser.fast);
+  }
+
   begin(wire: WireBit[]) {
     this.wire = wire;
     this.pos = 0;
@@ -47,7 +54,8 @@ export class Node {
   }
   private listen(role: 'tx' | 'rx') {
     this.role = role;
-    this.parser = new Parser();
+    this.parser = new Parser(this.fd);
+    this.txFast = false;
     this.state = 'frame';
   }
 
@@ -130,6 +138,8 @@ export class Node {
     if (this.role === 'rx') {
       // 受信に成功し、ACKを返せた
       if (slot === 'ack' && sent === 0 && bus === 0) this.rec = this.rec > 127 ? limits('CAN-18').min : Math.max(0, this.rec - 1);
+      // CRCの誤りにはここで気付くが、エラーフラグはACKデリミタの後。先にほかの誤りが起きることもある
+      if (slot === 'crcdel' && this.parser.crc && !this.parser.crcOk) this.events.push(DETECT.crc);
       if (result === 'error') this.fail(this.parser.error!.code);
       else if (result === 'done') this.enter('intermission');
       return;
@@ -146,6 +156,8 @@ export class Node {
       }
       return this.fail('bit');
     }
+    if (w.field === 'brs' && !w.stuff) this.txFast = w.bit === 1;
+    if (w.field === 'crcdel') this.txFast = false;
     if (++this.pos === this.wire.length) {
       this.tec = Math.max(0, this.tec - 1);
       this.success = true;
@@ -154,7 +166,7 @@ export class Node {
   }
 
   private fail(code: keyof typeof DETECT) {
-    this.events.push(DETECT[code]);
+    if (code !== 'crc') this.events.push(DETECT[code]);
     // この誤りでパッシブになる場合も、今回はアクティブのフラグを出す
     this.passiveFlag = this.passive;
     this.ackOnly = this.role === 'tx' && code === 'ack' && this.passiveFlag;

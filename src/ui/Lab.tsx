@@ -159,18 +159,18 @@ export function Lab({ protocol, config, onConfig, start, originals, onOriginal }
               />
             </div>
 
-            {shown.table && (
-              <section className="panel contest" aria-label="順番争い">
-                <h2>{shown.table.title}</h2>
-                <p>{shown.table.note}</p>
+            {shown.tables?.map((t) => (
+              <section key={t.title} className="panel contest" aria-label={t.title}>
+                <h2>{t.title}</h2>
+                <p>{t.note}</p>
                 <div className="scroller">
                   <table>
-                    <thead><tr>{shown.table.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-                    <tbody>{shown.table.rows.map((r, i) => <tr key={i} className={r[r.length - 1] === '続ける' ? '' : 'on'}>{r.map((v, k) => <td key={k}>{v}</td>)}</tr>)}</tbody>
+                    <thead><tr>{t.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                    <tbody>{t.rows.map((r, i) => <tr key={i} className={t.mark?.includes(i) ? 'on' : ''}>{r.map((v, k) => <td key={k}>{v}</td>)}</tr>)}</tbody>
                   </table>
                 </div>
               </section>
-            )}
+            ))}
 
             {sequence && (
               <section className="panel list" aria-label="フレームの一覧">
