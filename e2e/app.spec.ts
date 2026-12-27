@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test as base, type Page } from '@playwright/test';
 
 /** できあがった方式。src/protocols/index.ts と合わせる */
-const READY = ['sent'];
+const READY = ['sent', 'lin'];
 const NAMES: Record<string, string> = { sent: 'SENT', lin: 'LIN', can: 'CAN', canfd: 'CAN FD' };
 const json = (path: string) => JSON.parse(readFileSync(`src/data/${path}`, 'utf8'));
 interface Quiz { id: string; title: string; choices: string[]; answer: string; hints: string[]; explain: string }
@@ -147,6 +147,9 @@ for (const id of READY) {
       const answers = page.getByRole('group', { name: '答え' });
       for (const [i, q] of quizzes.entries()) {
         await expect(page.getByRole('heading', { level: 2, name: q.title })).toBeVisible();
+        // 問題文、波形、答えの順に並ぶ
+        const tops = await page.evaluate(() => ['.goal', '.bench', '.choices'].map((s) => document.querySelector(s)!.getBoundingClientRect().top));
+        expect(tops).toEqual([...tops].sort((a, b) => a - b));
         await answers.getByRole('button', { name: q.choices.find((c) => c !== q.answer)!, exact: true }).click();
         await expect(page.getByRole('alert')).toContainText('ちがいます');
         for (const h of q.hints) {

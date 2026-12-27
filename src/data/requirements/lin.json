@@ -1,1 +1,594 @@
-[]
+[
+  {
+    "id": "LIN-01",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "通信の速さは1～20kbit/s",
+    "side": "tx",
+    "min": 1,
+    "typ": null,
+    "max": 20,
+    "unit": "kbit/s",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "3.4",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      },
+      {
+        "title": "CSS Electronics LIN Bus Explained",
+        "where": "LINの概要",
+        "url": "https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-02",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "Breakは、ドミナントが13bit以上",
+    "side": "tx",
+    "min": 13,
+    "typ": null,
+    "max": null,
+    "unit": "bit",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "2章 Figure 2-2",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      },
+      {
+        "title": "NI Introduction to the LIN Bus",
+        "where": "フレーム構造",
+        "url": "https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-03",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "Breakの後のデリミタは、リセッシブが1bit以上",
+    "side": "tx",
+    "min": 1,
+    "typ": null,
+    "max": null,
+    "unit": "bit",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "2章 Figure 2-2",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      },
+      {
+        "title": "NI Introduction to the LIN Bus",
+        "where": "ヘッダーの標準の長さ34bit",
+        "url": "https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-04",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "Syncの値は0x55",
+    "side": "tx",
+    "min": 85,
+    "typ": 85,
+    "max": 85,
+    "unit": "",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "2章 Figure 2-2、3.5",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      },
+      {
+        "title": "CSS Electronics LIN Bus Explained",
+        "where": "フレーム構造",
+        "url": "https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "85は0x55を10進数で書いた値です。"
+  },
+  {
+    "id": "LIN-05",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "PIDのパリティは P0 = ID0^ID1^ID2^ID4、P1 = !(ID1^ID3^ID4^ID5)",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "Microchip dsPIC33AK UART(LIN)",
+        "where": "21.4.2.2",
+        "url": "https://onlinedocs.microchip.com/oxy/GUID-D6315DA4-4399-4D39-80F4-F1F66A173640-en-US-4/GUID-3C5E0112-DE30-4F38-A65C-84B378E658CE.html"
+      },
+      {
+        "title": "CSS Electronics LIN Bus Explained",
+        "where": "フレーム構造",
+        "url": "https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-06",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "データは1～8byte",
+    "side": "tx",
+    "min": 1,
+    "typ": null,
+    "max": 8,
+    "unit": "byte",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "2章",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      },
+      {
+        "title": "NI Introduction to the LIN Bus",
+        "where": "フレーム構造",
+        "url": "https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "CSS Electronicsは2～8byteと書いています。"
+  },
+  {
+    "id": "LIN-07",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "1byteは、スタート(0)、データ8bit、ストップ(1)の順に送る",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "2章",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      },
+      {
+        "title": "NI Introduction to the LIN Bus",
+        "where": "フレーム構造",
+        "url": "https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-08",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "チェックサムは、桁上がりを加えながら足して反転する。EnhancedはPIDも含める",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "差",
+    "sources": [
+      {
+        "title": "Microchip dsPIC33AK UART(LIN)",
+        "where": "21.4.2.2の計算例",
+        "url": "https://onlinedocs.microchip.com/oxy/GUID-D6315DA4-4399-4D39-80F4-F1F66A173640-en-US-4/GUID-3C5E0112-DE30-4F38-A65C-84B378E658CE.html"
+      },
+      {
+        "title": "NI Introduction to the LIN Bus",
+        "where": "チェックサム",
+        "url": "https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-09",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "ID 0x3Cと0x3Dのチェックサムは、常にClassic",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "差",
+    "sources": [
+      {
+        "title": "Microchip LIN診断フレームのチェックサム",
+        "where": "2.3.1",
+        "url": "https://onlinedocs.microchip.com/oxy/GUID-3D2F61F4-34E4-4A59-9640-815ED095D33C-en-US-5/GUID-875EB0BD-CD72-40AE-AC59-B295EF9D35EE.html"
+      },
+      {
+        "title": "CSS Electronics LIN Bus Explained",
+        "where": "チェックサム",
+        "url": "https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "NIは0x3C～0x3Fと書いています。"
+  },
+  {
+    "id": "LIN-10",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "ヘッダーの長さは、標準34bit、最大はその1.4倍",
+    "side": "tx",
+    "min": 34,
+    "typ": null,
+    "max": 47.6,
+    "unit": "bit",
+    "sources": [
+      {
+        "title": "NI Introduction to the LIN Bus",
+        "where": "フレームの時間",
+        "url": "https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "資料の本文には14倍とありますが、前後の式から1.4倍の誤記とみています。"
+  },
+  {
+    "id": "LIN-11",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "レスポンスの長さは、最大で標準 10 ×(データ数 + 1)bitの1.4倍",
+    "side": "tx",
+    "min": null,
+    "typ": 100,
+    "max": 140,
+    "unit": "%",
+    "sources": [
+      {
+        "title": "NI Introduction to the LIN Bus",
+        "where": "フレームの時間",
+        "url": "https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html"
+      }
+    ],
+    "status": "single",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-12",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "送信するとき、ドミナントは電源電圧の20%以下",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": 20,
+    "unit": "%",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "3.3 Figure 3-2",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      }
+    ],
+    "status": "single",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-13",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "送信するとき、リセッシブは電源電圧の80%以上",
+    "side": "tx",
+    "min": 80,
+    "typ": null,
+    "max": null,
+    "unit": "%",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "3.3 Figure 3-2",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      }
+    ],
+    "status": "single",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-14",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "マスターとスレーブの、ビットレートの精度",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "%",
+    "sources": [],
+    "status": "none",
+    "basis": "standard",
+    "note": "正規の公開資料で数値を確認できませんでした。原本で確かめてください。"
+  },
+  {
+    "id": "LIN-15",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "電源電圧の40%以下をドミナントとして受信する",
+    "side": "rx",
+    "min": null,
+    "typ": null,
+    "max": 40,
+    "unit": "%",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "3.3 Figure 3-3",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      },
+      {
+        "title": "Microchip MCP2003 データシート",
+        "where": "2章 DC Specifications",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20002230G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-16",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "電源電圧の60%以上をリセッシブとして受信する",
+    "side": "rx",
+    "min": 60,
+    "typ": null,
+    "max": null,
+    "unit": "%",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "3.3 Figure 3-3",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      },
+      {
+        "title": "Microchip MCP2003 データシート",
+        "where": "2章 DC Specifications",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20002230G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-17",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "受信側の時計で11bit以上のドミナントをBreakとする",
+    "side": "rx",
+    "min": 11,
+    "typ": null,
+    "max": null,
+    "unit": "bit",
+    "sources": [
+      {
+        "title": "Microchip dsPIC33AK UART(LIN)",
+        "where": "21.4.2.2",
+        "url": "https://onlinedocs.microchip.com/oxy/GUID-D6315DA4-4399-4D39-80F4-F1F66A173640-en-US-4/GUID-3C5E0112-DE30-4F38-A65C-84B378E658CE.html"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "同じMicrochipのAN729にも、時計のずれで11～15bitに見えるとあります。"
+  },
+  {
+    "id": "LIN-18",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "Syncから測った速さが、公称値の±14%以内なら受け入れる",
+    "side": "rx",
+    "min": -14,
+    "typ": 0,
+    "max": 14,
+    "unit": "%",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "3.4",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "Microchip AN729は15%と書いています。"
+  },
+  {
+    "id": "LIN-19",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "Syncが0x55でないフレームを使わない",
+    "side": "rx",
+    "min": 85,
+    "typ": 85,
+    "max": 85,
+    "unit": "",
+    "sources": [
+      {
+        "title": "CSS Electronics LIN Bus Explained",
+        "where": "エラーの種類",
+        "url": "https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics"
+      },
+      {
+        "title": "NI Introduction to the LIN Bus",
+        "where": "フレームの受信",
+        "url": "https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-20",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "パリティが合わないヘッダーを無視する",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "CSS Electronics LIN Bus Explained",
+        "where": "エラーの種類",
+        "url": "https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics"
+      },
+      {
+        "title": "Microchip AN729 LIN Protocol Implementation",
+        "where": "Error Detection",
+        "url": "https://ww1.microchip.com/downloads/en/Appnotes/00729a.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-21",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "チェックサムが合わないデータを使わない",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "差",
+    "sources": [
+      {
+        "title": "CSS Electronics LIN Bus Explained",
+        "where": "エラーの種類",
+        "url": "https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics"
+      },
+      {
+        "title": "Microchip AN729 LIN Protocol Implementation",
+        "where": "Error Detection",
+        "url": "https://ww1.microchip.com/downloads/en/Appnotes/00729a.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-22",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "応答がない、または途中で終わったことを検出する",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "byteの不足",
+    "sources": [
+      {
+        "title": "CSS Electronics LIN Bus Explained",
+        "where": "エラーの種類",
+        "url": "https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics"
+      },
+      {
+        "title": "Microchip AN729 LIN Protocol Implementation",
+        "where": "Error Detection",
+        "url": "https://ww1.microchip.com/downloads/en/Appnotes/00729a.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-23",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "ストップビットが0のbyteを異常とする",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "CSS Electronics LIN Bus Explained",
+        "where": "エラーの種類",
+        "url": "https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics"
+      },
+      {
+        "title": "Microchip AN729 LIN Protocol Implementation",
+        "where": "Error Detection",
+        "url": "https://ww1.microchip.com/downloads/en/Appnotes/00729a.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "LIN-24",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "ビットは、始まりから7/16～10/16の間で読む",
+    "side": "rx",
+    "min": 7,
+    "typ": null,
+    "max": 10,
+    "unit": "/16 bit",
+    "sources": [
+      {
+        "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
+        "where": "3.5 Figure 3-4",
+        "url": "https://www.ti.com/lit/pdf/slla383"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "上限は、スタートビットの検出の遅れの分だけ短くなります。このアプリは8/16で読みます。"
+  },
+  {
+    "id": "LIN-25",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "IDの割り付け、データ数、チェックサムの方式、送信の順番と間隔",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [],
+    "status": "none",
+    "basis": "product",
+    "note": "製品や車両ごとの取り決めです。このアプリでは設定欄で選びます。"
+  },
+  {
+    "id": "LIN-26",
+    "standard": "LIN 2.2A / ISO 17987",
+    "clause": "",
+    "text": "ドミナントが続いたとき、短絡とみなすまでの長さ",
+    "side": "rx",
+    "min": null,
+    "typ": null,
+    "max": 173.6,
+    "unit": "bit",
+    "sources": [],
+    "status": "none",
+    "basis": "simplified",
+    "note": "このアプリで決めた値(標準の最長フレーム124bitの1.4倍)です。"
+  }
+]

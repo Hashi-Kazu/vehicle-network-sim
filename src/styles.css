@@ -192,9 +192,9 @@ tr.on { background: var(--tint); }
   .app > aside, .app > main:not(.learn, .panel), .work, .stage, .tools { display: contents; }
   .app > * { order: 9; }
   .top, .notice { order: 0; }
-  .samples { order: 1; } .lead { order: 2; } .bench { order: 3; } .result { order: 4; } .faults { order: 5; }
+  .samples { order: 1; } .lead { order: 2; } .stage > .bench { order: 3; } .result { order: 4; } .faults { order: 5; }
   .form { order: 6; } .list { order: 7; } .checks { order: 8; }
-  .samples, .bench, .result, .faults, .form { margin-bottom: 8px; }
+  .samples, .stage > .bench, .result, .faults, .form { margin-bottom: 8px; }
   .app { grid-template-columns: minmax(0, 1fr); }
   h1 { flex-basis: 100%; }
   .top { position: static; }
