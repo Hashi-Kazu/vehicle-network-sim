@@ -196,6 +196,16 @@ describe('誤りの計数(Bosch CAN 2.0 7章)', () => {
     expect((off.end - off.start) / 2).toBeGreaterThanOrEqual(128 * 11);
     expect(r.got.frames.slice(-2).every((f) => f.ok)).toBe(true);
   });
+  test('[CAN-23] 順番争いの間、1で送ったスタッフビットが0に見えたときは、TECを増やさない(規則3の例外2)', () => {
+    const wire = buildCan({ id: 1, ext: false, data: [] }).wire;
+    const at = wire.findIndex((b) => b.stuff);
+    const n = new Node('A', 40);
+    n.begin(wire);
+    for (let i = 0; i < at; i++) n.sample(wire[i].bit);
+    expect(wire[at].bit).toBe(1);
+    n.sample(0);
+    expect([n.tec, n.state, n.events]).toEqual([40, 'flag', ['スタッフエラー']]);
+  });
   test.each([[255, 'エラーパッシブ'], [256, 'バスオフ']])('[CAN-21] TEC %i の状態は %s', (value, status) => {
     const n = new Node('A', value - 8);
     n.begin(buildCan({ id: 1, ext: false, data: [] }).wire);

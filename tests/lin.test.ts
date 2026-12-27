@@ -169,7 +169,7 @@ describe('異常', () => {
     expect(bad('framing')).toEqual(['LIN-07']);
     expect(bad('short-break')).toEqual(['LIN-02']);
     expect(bad('no-response')).toEqual([]);
-    expect(bad('baud')).toEqual([]);
+    expect(bad('baud')).toEqual(['LIN-14']);
   });
   test('[LIN-02][LIN-17] 20%速いと、13bitのBreakが受信側には10.8bitに見えて無視される。送信側のBreakは適合のまま', () => {
     const r = run({ baudError: 20 }, { count: 2 });
@@ -177,6 +177,7 @@ describe('異常', () => {
     expect(verdict('LIN-02', r)).toBe('適合');
     expect(verdict('LIN-17', r)).toBe('適合');
     expect(verdict('LIN-01', r)).toBe('不適合');
+    expect(verdict('LIN-14', r)).toBe('不適合');
   });
   test('[LIN-04][LIN-19] 0x55でないSyncは使わない', () => {
     // 間隔は等しいまま、最後のストップの場所を0にする。もう1つは、交互に並ばない形
@@ -185,8 +186,13 @@ describe('異常', () => {
       expect(got.frames[0].issues[0].code).toBe('sync');
     }
   });
-  test('[LIN-14] 未確認の要件は、適合と表示しない', () => {
-    for (const id of ['LIN-14', 'LIN-25', 'LIN-26']) expect(verdict(id, run())).toBe('判定不可');
+  test.each([[-0.6, '不適合'], [-0.5, '適合'], [0, '適合'], [0.5, '適合'], [0.6, '不適合'], [-10, '不適合']])('[LIN-14] マスターのずれ %f%% は、受信できても %s', (baudError, v) => {
+    const r = run({ baudError });
+    expect(verdict('LIN-14', r)).toBe(v);
+    expect(verdict('LIN-18', r)).toBe('適合');
+  });
+  test('[LIN-25][LIN-26] 未確認の要件は、適合と表示しない', () => {
+    for (const id of ['LIN-25', 'LIN-26']) expect(verdict(id, run())).toBe('判定不可');
   });
   test('データ数の設定が違うと、足りない、または多いと分かる', () => {
     expect(run({ rxSame: false, rxLength: 5 }).codes).toEqual(['incomplete']);

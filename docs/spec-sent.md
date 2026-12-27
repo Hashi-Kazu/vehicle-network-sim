@@ -14,6 +14,8 @@
 | IFX-TX | [Infineon PSoC SENT_TX データシート](https://www.infineon.com/dgdl/Infineon-PSOC_Creator_Component_Datasheet_Single_Edge_Nibble_Transmission_(SENT_TX)1.0-Software-Module-Datasheets-v01_00-EN.pdf?fileId=8ac78c8c7d0d8da4017d0ebb4bf62e06) | 特徴、設定項目 |
 | REN | [Renesas R01AN7195 RH850 SENT Emulation](https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note) | 1.2〜1.3、Figure 3 |
 | MLX | [Melexis MLX90377](https://media.melexis.com/-/media/files/documents/datasheets/mlx90377-datasheet-melexis.pdf) / [MLX90513](https://media.melexis.com/-/media/files/documents/datasheets/mlx90513-datasheet-melexis.pdf) | 90377: 7.5、11.3。90513: 11.2 |
+| TI-F29 | [TI F29H85x Technical Reference Manual](https://www.ti.com/lit/pdf/spruj79) | 38章 |
+| NXP | [NXP AN4856](https://www.nxp.com/docs/en/application-note/AN4856.pdf) | フレーム構造 |
 | ALG | [Allegro AN296177 CRC Algorithms](https://www.allegromicro.com/-/media/files/application-notes/an296177-crc-algorithms-in-sensor-communication.pdf) | Table 18、20、28、29 |
 | MDPI | [Designs 2024, 8(6), 124](https://www.mdpi.com/2411-9660/8/6/124) | 2.2、Table 3、Table 4 |
 | PAT | [US9054851B2](https://patents.google.com/patent/US9054851B2/en) / [US10951327B2](https://patents.google.com/patent/US10951327B2/en) | 明細書 |
@@ -89,7 +91,7 @@
 - 多項式 x^6+x^4+x^3+1、初期値 010101、最後にゼロ6bitを処理(ALG Table 20、29 と一致)。
 - 対象は、フレーム7〜18の24bit。並べる順は、**フレームごとに bit2、bit3**。
 
-順序を明記した正規の公開資料は見つかりませんでした。MDPI Table 4 にある、市販のHIL装置(dSPACE)と照合済みの2例を、4通りの順序で計算して決めました。
+順序は、TI-F29 の 38.3.5 Figure 38-7 に示されています。はじめはこの資料を見つけられず、MDPI Table 4 にある、市販のHIL装置(dSPACE)と照合済みの2例を、4通りの順序で計算して決めました。結果は図と一致します。
 
 | 順序 | 16bit形式の例(正解35) | 12bit形式の例(正解7) |
 |---|---|---|
@@ -98,7 +100,7 @@
 | bit2を全部、bit3を全部 | 49 | 28 |
 | bit3を全部、bit2を全部 | 19 | 14 |
 
-2例とも合うのは1通りだけです。ただし、文章で確かめた資料がないため「資料1件のみ」とします。
+2例とも合うのは1通りだけです。
 
 ### 手計算 3: Short、ID 10、データ 211(0xD3)
 
@@ -112,7 +114,7 @@
 |---|---|---|---|
 | 送信側のtick精度 | 公称値の±20% | 送信側 | MCHP、ST、IFX-TX、PAT |
 | 送信側(ポーズあり、1ms以内) | -20%〜+18% | 送信側 | **未確認**(正規の公開資料では見つからず) |
-| 同期パルスの受信範囲 | 公称56 tickの±25% | 受信側 | IFX、ST |
+| 同期パルスの受信範囲 | 公称56 tickの±25% | 受信側 | IFX、ST、TI-F29。MCHPは±20% |
 | 連続する同期パルスの差 | ±1.5625%(1/64) | 受信側が検出 | MCHP、IFX、TI、PAT |
 
 - 受信側は、同期パルスの実測値 ÷ 56 を1 tickとして、残りの区間を読みます。だから送信側が±20%ずれていても読めます。
@@ -150,7 +152,9 @@ tickの公称値、データニブル数、CRC方式、ポーズの有無と長�
 | CRC4の対象 | TIは「ヘッダーも含む」、他の3資料は「データのみ」 | データのみ。ステータスを含める製品設定はある(IFX、MLX) |
 | tickの上限 | 特許(PAT)は3〜10us、他は3〜90us | 3〜90us |
 | tickの単位 | STの1か所に「3〜90 ms」 | 誤記とみて us |
-| Low時間 | STは「4 tickより長い」、公開資料の多くは「5 tick」 | 5 tick以上 |
+| Low時間 | STは「4 tickより長い」、NXPは「5 tick以上」。3 tickの製品もある | 5 tick以上 |
+| 同期パルスの受信範囲 | IFX、ST、TI-F29は±25%、MCHP 5.1は±20%(STは選択できる) | ±25%。原本で確かめる |
+| 固定したフレーム長 | 282 tick以上(IFX-TX、MLX、REN)、284 tick以上(MCHP) | 長さの下限は判定に使わない |
 
 ## 確認できなかった点
 

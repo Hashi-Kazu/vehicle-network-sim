@@ -225,7 +225,7 @@
     ],
     "status": "public",
     "basis": "standard",
-    "note": "NIは0x3C～0x3Fと書いています。"
+    "note": "TIとNIは0x3C～0x3Fと書いています。0x3Eと0x3Fは予約のIDなので、このアプリでは確実な2つだけを調べます。"
   },
   {
     "id": "LIN-10",
@@ -242,11 +242,16 @@
         "title": "NI Introduction to the LIN Bus",
         "where": "フレームの時間",
         "url": "https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html"
+      },
+      {
+        "title": "Atmel ATmega16M1/32M1/64M1 データシート(8209F)",
+        "where": "21.5 最大時間の式",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-8209-8-bit%20AVR%20ATmega16M1-32M1-64M1_Datasheet.pdf"
       }
     ],
-    "status": "single",
+    "status": "public",
     "basis": "standard",
-    "note": "資料の本文には14倍とありますが、前後の式から1.4倍の誤記とみています。"
+    "note": "NIの資料の本文には14倍とありますが、式と他の資料から1.4倍の誤記とみています。"
   },
   {
     "id": "LIN-11",
@@ -263,9 +268,14 @@
         "title": "NI Introduction to the LIN Bus",
         "where": "フレームの時間",
         "url": "https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html"
+      },
+      {
+        "title": "Atmel ATmega16M1/32M1/64M1 データシート(8209F)",
+        "where": "21.5 最大時間の式",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-8209-8-bit%20AVR%20ATmega16M1-32M1-64M1_Datasheet.pdf"
       }
     ],
-    "status": "single",
+    "status": "public",
     "basis": "standard"
   },
   {
@@ -312,16 +322,22 @@
     "id": "LIN-14",
     "standard": "LIN 2.2A / ISO 17987",
     "clause": "",
-    "text": "マスターとスレーブの、ビットレートの精度",
+    "text": "マスターのビットレートのずれは、公称値の±0.5%以内",
     "side": "tx",
-    "min": null,
-    "typ": null,
-    "max": null,
+    "min": -0.5,
+    "typ": 0,
+    "max": 0.5,
     "unit": "%",
-    "sources": [],
-    "status": "none",
+    "sources": [
+      {
+        "title": "NXP AN5300 Rev.0",
+        "where": "Table 1",
+        "url": "https://www.nxp.com/docs/en/application-note/AN5300.pdf"
+      }
+    ],
+    "status": "single",
     "basis": "standard",
-    "note": "正規の公開資料で数値を確認できませんでした。原本で確かめてください。"
+    "note": "資料の表は「0.5%未満」です。Syncを使わないスレーブは±1.5%未満とあります。"
   },
   {
     "id": "LIN-15",
@@ -388,11 +404,16 @@
         "title": "Microchip dsPIC33AK UART(LIN)",
         "where": "21.4.2.2",
         "url": "https://onlinedocs.microchip.com/oxy/GUID-D6315DA4-4399-4D39-80F4-F1F66A173640-en-US-4/GUID-3C5E0112-DE30-4F38-A65C-84B378E658CE.html"
+      },
+      {
+        "title": "TI F28P65x Technical Reference Manual",
+        "where": "37.3 Breakの判定",
+        "url": "https://www.ti.com/lit/pdf/spruiz1"
       }
     ],
-    "status": "single",
+    "status": "public",
     "basis": "standard",
-    "note": "同じMicrochipのAN729にも、時計のずれで11～15bitに見えるとあります。"
+    "note": "11bitか10bitを選べる製品もあります(ST RM0407)。Microchip AN729には、時計のずれで11～15bitに見えるとあります。"
   },
   {
     "id": "LIN-18",
@@ -409,11 +430,21 @@
         "title": "TI SLLA383A LIN Protocol and Physical Layer Requirements",
         "where": "3.4",
         "url": "https://www.ti.com/lit/pdf/slla383"
+      },
+      {
+        "title": "NXP AN5300 Rev.0",
+        "where": "Table 1",
+        "url": "https://www.nxp.com/docs/en/application-note/AN5300.pdf"
+      },
+      {
+        "title": "ST RM0407",
+        "where": "52.3 Sync Fieldの異常",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0407-spc584bx-spc58ecx-32bit-power-architecture-based-mcu-stmicroelectronics.pdf"
       }
     ],
-    "status": "single",
+    "status": "public",
     "basis": "standard",
-    "note": "Microchip AN729は15%と書いています。"
+    "note": "LIN 1.xの時代のMicrochip AN729は15%と書いています。"
   },
   {
     "id": "LIN-19",

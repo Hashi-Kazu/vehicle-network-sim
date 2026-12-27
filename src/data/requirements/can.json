@@ -212,9 +212,14 @@
         "title": "Bosch CAN Specification 2.0",
         "where": "Part A 3.1.5",
         "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "Microchip DS70005340B",
+        "where": "Figure 2-1",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf"
       }
     ],
-    "status": "single",
+    "status": "public",
     "basis": "standard",
     "note": "TI SLOA101は、EOFと合わせた7bitの間隔として説明しています。"
   },
@@ -435,11 +440,16 @@
         "title": "Bosch CAN Specification 2.0",
         "where": "Part A 7章 規則8",
         "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "CTU CAN FD IP core",
+        "where": "err_counters.vhd",
+        "url": "https://github.com/Blebowski/CTU-CAN-FD"
       }
     ],
-    "status": "single",
+    "status": "public",
     "basis": "standard",
-    "note": "このアプリは119にします。ノードの中の値なので、波形では測れません。"
+    "note": "このアプリは119にします。公開実装のCTUは120です。ノードの中の値なので、波形では測れません。"
   },
   {
     "id": "CAN-19",
@@ -533,11 +543,16 @@
         "title": "Bosch CAN Specification 2.0",
         "where": "Part A 7章 規則12",
         "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "Microchip DS70005340B",
+        "where": "Figure 13-1",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf"
       }
     ],
-    "status": "single",
+    "status": "public",
     "basis": "standard",
-    "note": "Bosch M_CANのマニュアルは「129回待つ」と書いています。自動で復帰するかどうかは製品ごとに決めます。"
+    "note": "Bosch M_CANとSTのマニュアルは「129回待つ」と書いています。自動で復帰するかどうかは製品ごとに決めます。"
   },
   {
     "id": "CAN-23",
@@ -554,9 +569,14 @@
         "title": "Bosch CAN Specification 2.0",
         "where": "Part A 7章 規則1～8",
         "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "CTU CAN FD IP core",
+        "where": "fault_confinement_rules.vhd",
+        "url": "https://github.com/Blebowski/CTU-CAN-FD"
       }
     ],
-    "status": "single",
+    "status": "public",
     "basis": "standard",
     "note": "ノードの中の値なので、波形では測れません。フレームの一覧で確かめます。"
   },

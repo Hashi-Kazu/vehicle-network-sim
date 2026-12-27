@@ -277,7 +277,9 @@ export function measureErrors(reception: Reception, index: number, f: CanFrame, 
     const most = limits(id.flag).max;
     out[id.flag] = [at(bits > most ? Math.max(bits - before, most) : bits, `ドミナント ${bits}bit${bits > most ? `(うち${before}bitまでは、フレームの0かもしれません)` : ''}`, f.flag.start, f.flag.end)];
     const quiet = f.flag.quiet / nominal;
-    out[id.delimiter] = [at(quiet, `リセッシブ ${num(quiet, 1)}bit`, f.flag.end, f.flag.end + 8 * nominal)];
+    // デリミタの後の空き時間とは、波形では区別できない。長さは「以上」とだけ伝える
+    const least = limits(id.delimiter).min;
+    out[id.delimiter] = [at(quiet, quiet >= least ? `リセッシブ ${least}bit以上` : `リセッシブ ${num(quiet, 1)}bit`, f.flag.end, f.flag.end + 8 * nominal)];
   }
   if (f.ok && next) {
     const gap = (next.start - f.end) / nominal;

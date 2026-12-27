@@ -1,498 +1,509 @@
 [
- {
-  "id": "SENT-01",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "1 tickの公称値は3〜90us",
-  "side": "tx",
-  "min": 3,
-  "typ": null,
-  "max": 90,
-  "unit": "us",
-  "sources": [
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "3章 p.8",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   },
-   {
-    "title": "Infineon AURIX TC3xx SENT Feature list",
-    "where": "Feature list",
-    "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-02",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "送信側のtickのずれは、公称値の±20%以内",
-  "side": "tx",
-  "min": -20,
-  "typ": 0,
-  "max": 20,
-  "unit": "%",
-  "sources": [
-   {
-    "title": "ST TN1233 SENT demo driver",
-    "where": "1章",
-    "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
-   },
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "3章 p.8",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-03",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "ポーズありで1ms以内に送る場合、tickのずれは-20%〜+18%",
-  "side": "tx",
-  "min": -20,
-  "typ": 0,
-  "max": 18,
-  "unit": "%",
-  "sources": [],
-  "status": "none",
-  "basis": "standard",
-  "note": "正規の公開資料で確認できませんでした。原本で確かめてください。"
- },
- {
-  "id": "SENT-04",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "同期パルスの長さは56 tick(送信側のtickで数える)",
-  "side": "tx",
-  "min": null,
-  "typ": 56,
-  "max": null,
-  "unit": "tick",
-  "sources": [
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "3章 p.8",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   },
-   {
-    "title": "Renesas R01AN7195 RH850 SENT Emulation",
-    "where": "1.2.1",
-    "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
-   }
-  ],
-  "status": "public",
-  "basis": "standard",
-  "note": "1 tickの長さは同期パルスからしか分からないため、波形だけでは56 tickかどうかを独立に測れません。"
- },
- {
-  "id": "SENT-05",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "ステータスニブルの長さは12〜27 tick",
-  "side": "tx",
-  "min": 12,
-  "typ": null,
-  "max": 27,
-  "unit": "tick",
-  "sources": [
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "3章 p.8",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   },
-   {
-    "title": "Renesas R01AN7195 RH850 SENT Emulation",
-    "where": "1.2",
-    "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-06",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "データニブルの長さは12〜27 tick(12 + 値)",
-  "side": "tx",
-  "min": 12,
-  "typ": null,
-  "max": 27,
-  "unit": "tick",
-  "sources": [
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "3章 p.8",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   },
-   {
-    "title": "Renesas R01AN7195 RH850 SENT Emulation",
-    "where": "1.2.3 Table 2",
-    "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-07",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "データニブルの数は1〜6個",
-  "side": "tx",
-  "min": 1,
-  "typ": null,
-  "max": 6,
-  "unit": "個",
-  "sources": [
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "3章 p.8",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   },
-   {
-    "title": "ST TN1233 SENT demo driver",
-    "where": "1章",
-    "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-08",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "各パルスのLow時間は5 tick以上",
-  "side": "tx",
-  "min": 5,
-  "typ": null,
-  "max": null,
-  "unit": "tick",
-  "sources": [
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "3章 p.8(5 tick固定の回路)",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   },
-   {
-    "title": "Melexis MLX90377 データシート",
-    "where": "11.3.6 Table 35(5 tick固定)",
-    "url": "https://media.melexis.com/-/media/files/documents/datasheets/mlx90377-datasheet-melexis.pdf"
-   }
-  ],
-  "status": "public",
-  "basis": "standard",
-  "note": "STの資料は「4 tickより長い」と書いています。"
- },
- {
-  "id": "SENT-09",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "CRCは推奨方式で計算する(初期値5、最後にゼロ4bitを処理、対象はデータのみ)",
-  "side": "tx",
-  "min": 0,
-  "typ": 0,
-  "max": 0,
-  "unit": "差",
-  "sources": [
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "Example 4-1 p.10",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   },
-   {
-    "title": "Allegro AN296177 CRC Algorithms",
-    "where": "Table 18、28",
-    "url": "https://www.allegromicro.com/-/media/files/application-notes/an296177-crc-algorithms-in-sensor-communication.pdf"
-   }
-  ],
-  "status": "public",
-  "basis": "standard",
-  "note": "2008年版までの旧方式を使う製品もあります。受信側の設定で旧方式を選ぶと、この要件は不適合になります。"
- },
- {
-  "id": "SENT-10",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "ポーズの長さは12〜768 tick",
-  "side": "tx",
-  "min": 12,
-  "typ": null,
-  "max": 768,
-  "unit": "tick",
-  "sources": [
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "3章 p.8",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   },
-   {
-    "title": "ST TN1233 SENT demo driver",
-    "where": "1.5",
-    "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-11",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "同期パルスは、公称56 tickの±25%まで受け入れる",
-  "side": "rx",
-  "min": -25,
-  "typ": 0,
-  "max": 25,
-  "unit": "%",
-  "sources": [
-   {
-    "title": "Infineon AURIX TC3xx SENT Feature list",
-    "where": "Feature list",
-    "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
-   },
-   {
-    "title": "ST TN1233 SENT demo driver",
-    "where": "設定項目 IE_CAL_LEN_ERR",
-    "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-12",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "直前の同期パルスとの差が1.5625%(1/64)を超えたら異常とする",
-  "side": "rx",
-  "min": -1.5625,
-  "typ": 0,
-  "max": 1.5625,
-  "unit": "%",
-  "sources": [
-   {
-    "title": "Infineon AURIX TC3xx SENT Feature list",
-    "where": "Feature list",
-    "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
-   },
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "5.1 Note p.15",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-13",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "12〜27 tickを外れたニブルを異常とする",
-  "side": "rx",
-  "min": 12,
-  "typ": null,
-  "max": 27,
-  "unit": "tick",
-  "sources": [
-   {
-    "title": "Microchip DS70005145B SENT Module",
-    "where": "5.5 p.17",
-    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
-   },
-   {
-    "title": "Infineon AURIX TC3xx SENT Feature list",
-    "where": "Feature list",
-    "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-14",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "CRCが合わないフレームのデータを使わない",
-  "side": "rx",
-  "min": 0,
-  "typ": 0,
-  "max": 0,
-  "unit": "差",
-  "sources": [
-   {
-    "title": "Infineon AURIX TC3xx SENT Feature list",
-    "where": "Feature list",
-    "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
-   },
-   {
-    "title": "ST TN1233 SENT demo driver",
-    "where": "設定項目 IE_FMSG_CRC_ERR",
-    "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-15",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "ニブル数の過不足を異常とする",
-  "side": "rx",
-  "min": 0,
-  "typ": 0,
-  "max": 0,
-  "unit": "個の差",
-  "sources": [
-   {
-    "title": "Infineon AURIX TC3xx SENT Feature list",
-    "where": "Feature list",
-    "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
-   },
-   {
-    "title": "ST TN1233 SENT demo driver",
-    "where": "設定項目 IE_NUM_EDGES_ERR",
-    "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-16",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "5.2.4.1",
-  "text": "Shortメッセージは16フレーム。bit3は先頭だけ1、CRC4で守る",
-  "side": "tx",
-  "min": 0,
-  "typ": 0,
-  "max": 0,
-  "unit": "誤り",
-  "sources": [
-   {
-    "title": "Renesas R01AN7195 RH850 SENT Emulation",
-    "where": "1.3.1",
-    "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
-   },
-   {
-    "title": "Designs 2024, 8(6), 124",
-    "where": "2.2、Table 4",
-    "url": "https://www.mdpi.com/2411-9660/8/6/124"
-   }
-  ],
-  "status": "public",
-  "basis": "standard",
-  "note": "章番号はMLX90377のデータシートが引用しているものです。"
- },
- {
-  "id": "SENT-17",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "5.2.4.2",
-  "text": "Enhancedメッセージは18フレーム。bit3は1が6個、続いて0",
-  "side": "tx",
-  "min": 0,
-  "typ": 0,
-  "max": 0,
-  "unit": "誤り",
-  "sources": [
-   {
-    "title": "Renesas R01AN7195 RH850 SENT Emulation",
-    "where": "1.3.2 Figure 3",
-    "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
-   },
-   {
-    "title": "US10951327B2",
-    "where": "明細書",
-    "url": "https://patents.google.com/patent/US10951327B2/en"
-   }
-  ],
-  "status": "public",
-  "basis": "standard",
-  "note": "章番号はMLX90377のデータシートが引用しているものです。"
- },
- {
-  "id": "SENT-18",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "EnhancedのCRC6は、フレーム7〜18のbit2、bit3を交互に並べた24bitから計算する",
-  "side": "tx",
-  "min": 0,
-  "typ": 0,
-  "max": 0,
-  "unit": "差",
-  "sources": [
-   {
-    "title": "Designs 2024, 8(6), 124",
-    "where": "Table 4の計算例2つ",
-    "url": "https://www.mdpi.com/2411-9660/8/6/124"
-   }
-  ],
-  "status": "single",
-  "basis": "standard",
-  "note": "多項式と初期値はAllegroの資料とも一致。ビットの順序は、計算例に合う唯一の並べ方として決めました。"
- },
- {
-  "id": "SENT-19",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "Slow Channelは、必要な数のフレームを続けて正しく受け取ったときだけ完了とする",
-  "side": "rx",
-  "min": 0,
-  "typ": 0,
-  "max": 0,
-  "unit": "誤り",
-  "sources": [
-   {
-    "title": "Melexis MLX90377 データシート",
-    "where": "11.3.7",
-    "url": "https://media.melexis.com/-/media/files/documents/datasheets/mlx90377-datasheet-melexis.pdf"
-   },
-   {
-    "title": "Renesas R01AN7195 RH850 SENT Emulation",
-    "where": "1.2.2",
-    "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
-   }
-  ],
-  "status": "public",
-  "basis": "standard"
- },
- {
-  "id": "SENT-20",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "電圧のしきい値(Lowとみなす電圧、Highとみなす電圧)",
-  "side": "rx",
-  "min": 1.5,
-  "typ": null,
-  "max": 3.5,
-  "unit": "V",
-  "sources": [],
-  "status": "none",
-  "basis": "simplified",
-  "note": "このアプリで決めた値です。規格のしきい値は確認できていません。"
- },
- {
-  "id": "SENT-21",
-  "standard": "SAE J2716 (2016年4月版)",
-  "clause": "",
-  "text": "データの割り付け、ニブル数、ポーズの有無、送信周期の選び方",
-  "side": "tx",
-  "min": null,
-  "typ": null,
-  "max": null,
-  "unit": "",
-  "sources": [],
-  "status": "none",
-  "basis": "product",
-  "note": "製品の仕様書で決めます。このアプリでは設定欄で選びます。"
- }
+  {
+    "id": "SENT-01",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "1 tickの公称値は3〜90us",
+    "side": "tx",
+    "min": 3,
+    "typ": null,
+    "max": 90,
+    "unit": "us",
+    "sources": [
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "3章 p.8",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      },
+      {
+        "title": "Infineon AURIX TC3xx SENT Feature list",
+        "where": "Feature list",
+        "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-02",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "送信側のtickのずれは、公称値の±20%以内",
+    "side": "tx",
+    "min": -20,
+    "typ": 0,
+    "max": 20,
+    "unit": "%",
+    "sources": [
+      {
+        "title": "ST TN1233 SENT demo driver",
+        "where": "1章",
+        "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
+      },
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "3章 p.8",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-03",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "ポーズありで1ms以内に送る場合、tickのずれは-20%〜+18%",
+    "side": "tx",
+    "min": -20,
+    "typ": 0,
+    "max": 18,
+    "unit": "%",
+    "sources": [],
+    "status": "none",
+    "basis": "standard",
+    "note": "正規の公開資料で確認できませんでした。原本で確かめてください。"
+  },
+  {
+    "id": "SENT-04",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "同期パルスの長さは56 tick(送信側のtickで数える)",
+    "side": "tx",
+    "min": null,
+    "typ": 56,
+    "max": null,
+    "unit": "tick",
+    "sources": [
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "3章 p.8",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      },
+      {
+        "title": "Renesas R01AN7195 RH850 SENT Emulation",
+        "where": "1.2.1",
+        "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "1 tickの長さは同期パルスからしか分からないため、波形だけでは56 tickかどうかを独立に測れません。"
+  },
+  {
+    "id": "SENT-05",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "ステータスニブルの長さは12〜27 tick",
+    "side": "tx",
+    "min": 12,
+    "typ": null,
+    "max": 27,
+    "unit": "tick",
+    "sources": [
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "3章 p.8",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      },
+      {
+        "title": "Renesas R01AN7195 RH850 SENT Emulation",
+        "where": "1.2",
+        "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-06",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "データニブルの長さは12〜27 tick(12 + 値)",
+    "side": "tx",
+    "min": 12,
+    "typ": null,
+    "max": 27,
+    "unit": "tick",
+    "sources": [
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "3章 p.8",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      },
+      {
+        "title": "Renesas R01AN7195 RH850 SENT Emulation",
+        "where": "1.2.3 Table 2",
+        "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-07",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "データニブルの数は1〜6個",
+    "side": "tx",
+    "min": 1,
+    "typ": null,
+    "max": 6,
+    "unit": "個",
+    "sources": [
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "3章 p.8",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      },
+      {
+        "title": "ST TN1233 SENT demo driver",
+        "where": "1章",
+        "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-08",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "各パルスのLow時間は5 tick以上",
+    "side": "tx",
+    "min": 5,
+    "typ": null,
+    "max": null,
+    "unit": "tick",
+    "sources": [
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "3章 p.8(5 tick固定の回路)",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      },
+      {
+        "title": "Melexis MLX90377 データシート",
+        "where": "11.3.6 Table 35(5 tick固定)",
+        "url": "https://media.melexis.com/-/media/files/documents/datasheets/mlx90377-datasheet-melexis.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "STの資料は「4 tickより長い」と書いています。"
+  },
+  {
+    "id": "SENT-09",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "CRCは推奨方式で計算する(初期値5、最後にゼロ4bitを処理、対象はデータのみ)",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "差",
+    "sources": [
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "Example 4-1 p.10",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      },
+      {
+        "title": "Allegro AN296177 CRC Algorithms",
+        "where": "Table 18、28",
+        "url": "https://www.allegromicro.com/-/media/files/application-notes/an296177-crc-algorithms-in-sensor-communication.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "2008年版までの旧方式を使う製品もあります。受信側の設定で旧方式を選ぶと、この要件は不適合になります。"
+  },
+  {
+    "id": "SENT-10",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "ポーズの長さは12〜768 tick",
+    "side": "tx",
+    "min": 12,
+    "typ": null,
+    "max": 768,
+    "unit": "tick",
+    "sources": [
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "3章 p.8",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      },
+      {
+        "title": "ST TN1233 SENT demo driver",
+        "where": "1.5",
+        "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-11",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "同期パルスは、公称56 tickの±25%まで受け入れる",
+    "side": "rx",
+    "min": -25,
+    "typ": 0,
+    "max": 25,
+    "unit": "%",
+    "sources": [
+      {
+        "title": "Infineon AURIX TC3xx SENT Feature list",
+        "where": "Feature list",
+        "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
+      },
+      {
+        "title": "ST TN1233 SENT demo driver",
+        "where": "設定項目 IE_CAL_LEN_ERR",
+        "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
+      },
+      {
+        "title": "TI F29H85x Technical Reference Manual",
+        "where": "38章 同期の異常の説明",
+        "url": "https://www.ti.com/lit/pdf/spruj79"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "±20%で受け付ける受信側もあります(Microchip DS70005145B 5.1)。このアプリは±25%で判定します。"
+  },
+  {
+    "id": "SENT-12",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "直前の同期パルスとの差が1.5625%(1/64)を超えたら異常とする",
+    "side": "rx",
+    "min": -1.5625,
+    "typ": 0,
+    "max": 1.5625,
+    "unit": "%",
+    "sources": [
+      {
+        "title": "Infineon AURIX TC3xx SENT Feature list",
+        "where": "Feature list",
+        "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
+      },
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "5.1 Note p.15",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-13",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "12〜27 tickを外れたニブルを異常とする",
+    "side": "rx",
+    "min": 12,
+    "typ": null,
+    "max": 27,
+    "unit": "tick",
+    "sources": [
+      {
+        "title": "Microchip DS70005145B SENT Module",
+        "where": "5.5 p.17",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/70005145b.pdf"
+      },
+      {
+        "title": "Infineon AURIX TC3xx SENT Feature list",
+        "where": "Feature list",
+        "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-14",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "CRCが合わないフレームのデータを使わない",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "差",
+    "sources": [
+      {
+        "title": "Infineon AURIX TC3xx SENT Feature list",
+        "where": "Feature list",
+        "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
+      },
+      {
+        "title": "ST TN1233 SENT demo driver",
+        "where": "設定項目 IE_FMSG_CRC_ERR",
+        "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-15",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "ニブル数の過不足を異常とする",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "個の差",
+    "sources": [
+      {
+        "title": "Infineon AURIX TC3xx SENT Feature list",
+        "where": "Feature list",
+        "url": "https://documentation.infineon.com/aurixtc3xx/docs/lid1710387960909"
+      },
+      {
+        "title": "ST TN1233 SENT demo driver",
+        "where": "設定項目 IE_NUM_EDGES_ERR",
+        "url": "https://www.st.com/resource/en/technical_note/tn1233-sent-demo-driver-for-the-spc57xxspc58xx-microcontroller-families-stmicroelectronics.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-16",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "5.2.4.1",
+    "text": "Shortメッセージは16フレーム。bit3は先頭だけ1、CRC4で守る",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "Renesas R01AN7195 RH850 SENT Emulation",
+        "where": "1.3.1",
+        "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
+      },
+      {
+        "title": "Designs 2024, 8(6), 124",
+        "where": "2.2、Table 4",
+        "url": "https://www.mdpi.com/2411-9660/8/6/124"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "章番号はMLX90377のデータシートが引用しているものです。"
+  },
+  {
+    "id": "SENT-17",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "5.2.4.2",
+    "text": "Enhancedメッセージは18フレーム。bit3は1が6個、続いて0",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "Renesas R01AN7195 RH850 SENT Emulation",
+        "where": "1.3.2 Figure 3",
+        "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
+      },
+      {
+        "title": "US10951327B2",
+        "where": "明細書",
+        "url": "https://patents.google.com/patent/US10951327B2/en"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "章番号はMLX90377のデータシートが引用しているものです。"
+  },
+  {
+    "id": "SENT-18",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "EnhancedのCRC6は、フレーム7〜18のbit2、bit3を交互に並べた24bitから計算する",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "差",
+    "sources": [
+      {
+        "title": "Designs 2024, 8(6), 124",
+        "where": "Table 4の計算例2つ",
+        "url": "https://www.mdpi.com/2411-9660/8/6/124"
+      },
+      {
+        "title": "TI F29H85x Technical Reference Manual",
+        "where": "38.3.5 Figure 38-7",
+        "url": "https://www.ti.com/lit/pdf/spruj79"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "TIの図に、フレームごとにbit2、bit3の順で並べることが示されています。計算例とも一致します。"
+  },
+  {
+    "id": "SENT-19",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "Slow Channelは、必要な数のフレームを続けて正しく受け取ったときだけ完了とする",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "Melexis MLX90377 データシート",
+        "where": "11.3.7",
+        "url": "https://media.melexis.com/-/media/files/documents/datasheets/mlx90377-datasheet-melexis.pdf"
+      },
+      {
+        "title": "Renesas R01AN7195 RH850 SENT Emulation",
+        "where": "1.2.2",
+        "url": "https://www.renesas.com/en/document/apn/rh850-family-sent-emulation-application-note"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "SENT-20",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "電圧のしきい値(Lowとみなす電圧、Highとみなす電圧)",
+    "side": "rx",
+    "min": 1.5,
+    "typ": null,
+    "max": 3.5,
+    "unit": "V",
+    "sources": [],
+    "status": "none",
+    "basis": "simplified",
+    "note": "このアプリで決めた値です。規格のしきい値は確認できていません。"
+  },
+  {
+    "id": "SENT-21",
+    "standard": "SAE J2716 (2016年4月版)",
+    "clause": "",
+    "text": "データの割り付け、ニブル数、ポーズの有無、送信周期の選び方",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [],
+    "status": "none",
+    "basis": "product",
+    "note": "製品の仕様書で決めます。このアプリでは設定欄で選びます。"
+  }
 ]

@@ -202,6 +202,55 @@ test('SENT: ニブルが足りない異常は、次の同期が来る連続送�
   await expect(page.getByRole('region', { name: '受信結果' })).toContainText('ニブルの数が足りません');
 });
 
+test('選択中のボタンは、マウスが載っていても文字を読める', async ({ page }) => {
+  // 背景の透明度も含めて、文字とのコントラスト比を計算する
+  const contrast = (el: Element) => {
+    const parse = (c: string) => { const v = c.match(/[\d.]+/g)!.map(Number); return [v[0], v[1], v[2], v[3] ?? 1]; };
+    const layers: number[][] = [];
+    for (let e: Element | null = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); layers.push(c); if (c[3] === 1) break; }
+    const back = layers.reverse().reduce((b, c) => [0, 1, 2].map((i) => c[i] * c[3] + b[i] * (1 - c[3])), [255, 255, 255]);
+    const lum = (c: number[]) => { const [r, g, b] = c.map((x) => { const v = x / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const [x, y] = [lum(parse(getComputedStyle(el).color)), lum(back)].sort((m, n) => n - m);
+    return { text: el.textContent, ratio: (x + 0.05) / (y + 0.05) };
+  };
+  for (const at of ['can/lab', 'sent/lab', 'lin/lesson', 'canfd/quiz']) {
+    await open(page, at);
+    const pressable = page.locator('main button[aria-pressed]');
+    let checked = 0;
+    for (let i = 0, n = await pressable.count(); i < n; i++) {
+      await open(page, at);
+      const button = pressable.nth(i);
+      if (!(await button.isVisible()) || (await button.isDisabled())) continue;
+      await button.click();
+      const now = page.locator('button[aria-pressed="true"]:hover');
+      // 押すと並びが変わり、マウスの下から外れるボタンもある
+      const [found] = await now.evaluateAll((list, f) => list.map((el) => (0, eval)(`(${f})`)(el)), contrast.toString()) as { text: string; ratio: number }[];
+      if (!found) continue;
+      expect(found.ratio, `${at} ${found.text}`).toBeGreaterThan(4.5);
+      checked++;
+    }
+    expect(checked, at).toBeGreaterThan(2);
+  }
+});
+
+test('エラーデリミタの長さに、後ろの空き時間を含めた数を出さない', async ({ page }) => {
+  for (const id of ['can', 'canfd']) {
+    await open(page, `${id}/lab`);
+    await page.getByRole('button', { name: 'スタッフエラー', exact: true }).click();
+    await expect(page.locator('.checks li', { hasText: 'エラーデリミタを送る' })).toContainText('リセッシブ 8bit以上');
+  }
+});
+
+test('枠どうしが重ならず、間が空いている', async ({ page }) => {
+  for (const id of ['can', 'canfd']) {
+    await open(page, `${id}/lab`);
+    await page.getByTestId('sample-arb').click();
+    const boxes = await page.locator('main .panel:visible, aside .panel:visible').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.right, h: r.bottom, name: e.textContent!.slice(0, 12) }; }));
+    expect(boxes.length).toBeGreaterThan(5);
+    for (const a of boxes) for (const b of boxes) if (a !== b && a.y <= b.y && a.x < b.w && b.x < a.w) expect(b.y - a.h, `${id} ${a.name} / ${b.name}`).toBeGreaterThanOrEqual(6);
+  }
+});
+
 test('不正な入力は説明が出て、直前の正しい波形が残り、再読み込みしても壊れない', async ({ page }) => {
   await open(page, 'sent/lab');
   const data = page.getByLabel('データ(ニブル、0〜15)');

@@ -154,6 +154,8 @@ export class Node {
         if (result === 'error') this.fail(this.parser.error!.code);
         return;
       }
+      // 順番争いの間、1で送ったスタッフビットが0なら、スタッフエラー。TECは増やさない
+      if (w.bit === 1 && w.stuff && ARBITRATION.includes(w.field)) return this.fail('stuff', false);
       return this.fail('bit');
     }
     if (w.field === 'brs' && !w.stuff) this.txFast = w.bit === 1;
@@ -165,13 +167,13 @@ export class Node {
     }
   }
 
-  private fail(code: keyof typeof DETECT) {
+  private fail(code: keyof typeof DETECT, counted = true) {
     if (code !== 'crc') this.events.push(DETECT[code]);
     // この誤りでパッシブになる場合も、今回はアクティブのフラグを出す
     this.passiveFlag = this.passive;
     this.ackOnly = this.role === 'tx' && code === 'ack' && this.passiveFlag;
     this.enter('flag');
-    if (!this.ackOnly) this.add(this.role === 'tx' ? 8 : 1);
+    if (!this.ackOnly && counted) this.add(this.role === 'tx' ? 8 : 1);
   }
   private flag(bus: Bit, sent: Bit) {
     if (this.passiveFlag) {

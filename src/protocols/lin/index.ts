@@ -110,7 +110,11 @@ function measure(signal: Signal, reception: Reception, index: number, settings: 
       const bit = syncBit(fallsOf(linLine(signal)), x.until!, nominal, window![1]);
       const own = (x.until! - x.at) / (bit ?? nominal);
       out['LIN-02'] = [at(own, `${num(own)}bit`, x.at, x.until!)];
-      if (bit) out['LIN-01'] = [at(1000 / bit, `${num(1000 / bit)}kbit/s`, x.until!, x.until! + 11 * bit)];
+      if (bit) {
+        const off = (nominal / bit - 1) * 100;
+        out['LIN-01'] = [at(1000 / bit, `${num(1000 / bit)}kbit/s`, x.until!, x.until! + 11 * bit)];
+        out['LIN-14'] = [at(off, `${num(off)}%`, x.until!, x.until! + 11 * bit)];
+      }
       out['LIN-17'] = [at(bits, `${num(bits)}bit → Breakとしない`, x.at, x.until!, false)];
     }
   }
@@ -124,6 +128,7 @@ function measure(signal: Signal, reception: Reception, index: number, settings: 
   if (known) {
     out['LIN-01'] = [at(baud, `${num(baud)}kbit/s`, ...syncAt)];
     const off = (nominal / bit - 1) * 100;
+    out['LIN-14'] = [at(off, `${num(off)}%`, ...syncAt)];
     out['LIN-18'] = [at(off, `${num(off)}% → ${f.code === 'baud' ? '使わない' : '受け入れ'}`, ...syncAt, f.code !== 'baud')];
     out['LIN-03'] = [at((f.syncStart - f.breakEnd) / bit, `${num((f.syncStart - f.breakEnd) / bit)}bit`, f.breakEnd, f.syncStart)];
     out['LIN-02'] = [at(breakBits, `${num(breakBits)}bit`, f.breakStart, f.breakEnd)];
@@ -224,7 +229,7 @@ export const lin: Protocol = {
     { id: 'basic', title: '4byteの応答を受け取る', tryThis: 'IDを変えると、PIDのパリティとチェックサムが変わります。区間を選ぶと、計算の過程が出ます。', config: {} },
     { id: 'classic', title: 'Classicのチェックサム', tryThis: '同じデータでも、PIDを含めないのでチェックサムが変わります。', config: { model: 'classic' } },
     { id: 'diag', title: '診断用のID 0x3C', tryThis: '方式をEnhancedにしていても、0x3Cと0x3DはClassicで計算します。', config: { id: 0x3c, data: [0x7f, 6, 0xb2, 0, 0xff, 0x7f, 0xff, 0xff] } },
-    { id: 'drift', title: '10%遅いマスター', tryThis: 'ずれていても、スレーブはSyncで1bitの長さを測り直すので読めます。', config: { baudError: -10 } },
+    { id: 'drift', title: '10%遅いマスター', tryThis: 'スレーブはSyncで1bitの長さを測り直すので読めます。ただし、マスターの精度の要件には合いません。', config: { baudError: -10 } },
     { id: 'space', title: '応答がゆっくりなスレーブ', tryThis: '応答までの空きを20bitより長くすると、標準の1.4倍を超えます。', config: { space: 12 } },
   ],
   faults: [

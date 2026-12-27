@@ -13,6 +13,10 @@
 | MC-UART | [Microchip dsPIC33AK UART の LIN 節](https://onlinedocs.microchip.com/oxy/GUID-D6315DA4-4399-4D39-80F4-F1F66A173640-en-US-4/GUID-3C5E0112-DE30-4F38-A65C-84B378E658CE.html) | 21.4.2.2 |
 | MC-DIAG | [Microchip LIN診断フレームのチェックサム](https://onlinedocs.microchip.com/oxy/GUID-3D2F61F4-34E4-4A59-9640-815ED095D33C-en-US-5/GUID-875EB0BD-CD72-40AE-AC59-B295EF9D35EE.html) | 2.3.1 |
 | NI | [NI Introduction to the LIN Bus](https://www.ni.com/en/shop/seamlessly-connect-to-third-party-devices-and-supervisory-system/introduction-to-the-local-interconnect-network-lin-bus.html) | フレーム構造、チェックサム、時間 |
+| AN5300 | [NXP AN5300](https://www.nxp.com/docs/en/application-note/AN5300.pdf) | 2章 Table 1 |
+| RM | [ST RM0407](https://www.st.com/resource/en/reference_manual/rm0407-spc584bx-spc58ecx-32bit-power-architecture-based-mcu-stmicroelectronics.pdf) | 52.3 |
+| TI-F | [TI F28P65x Technical Reference Manual](https://www.ti.com/lit/pdf/spruiz1) | 37.3 |
+| AT | [Atmel ATmega16M1/32M1/64M1](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-8209-8-bit%20AVR%20ATmega16M1-32M1-64M1_Datasheet.pdf) | 21.5 |
 | CSS | [CSS Electronics LIN Bus Explained](https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics) | フレーム構造、エラーの種類 |
 
 LIN 2.2A の公式配布ページのリンクは切れていました。第三者が置いた写しは見つかりましたが、使っていません。
@@ -66,13 +70,14 @@ Classicの途中経過は MC-UART の計算例と一致します。
 
 - Break 13bit以上、デリミタ1bit以上。
 - 送信レベル: ドミナントは電源電圧の20%まで下げ、リセッシブは80%まで上げる(TI 3.3)。
-- ヘッダーの標準は34bit、レスポンスの標準は 10 × (データ数 + 1) bit。それぞれ最大で標準の1.4倍(NI)。
+- ヘッダーの標準は34bit、レスポンスの標準は 10 × (データ数 + 1) bit。それぞれ最大で標準の1.4倍(NI、AT)。
+- マスターのビットレートのずれは、公称値の±0.5%未満。Syncを使わないスレーブは±1.5%未満(AN5300 Table 1)。
 
 ## 受信側の要件
 
 - 電源電圧の40%以下をドミナント、60%以上をリセッシブとする(TI、TLIN、MCP)。
-- Breakの検出: スレーブから見て11bit以上(MC-UART)。スレーブの時計がずれていると、13bitのBreakが11〜15bitに見えるためです(AN729)。
-- Sync(0x55)の立ち下がりエッジの間隔から、1bitの長さを測り直す(TI 3.5)。±14%のずれまで許す(TI 3.4)。
+- Breakの検出: スレーブから見て11bit以上(MC-UART、TI-F。11と10を選べる製品もある: RM)。スレーブの時計がずれていると、13bitのBreakが11〜15bitに見えるためです(AN729)。
+- Sync(0x55)の立ち下がりエッジの間隔から、1bitの長さを測り直す(TI 3.5)。±14%のずれまで許す(TI 3.4、AN5300、RM)。
 - ビットは、始まりから 7/16〜10/16 の間で読む(TI 3.5)。
 
 ## エラーと復帰
@@ -104,15 +109,17 @@ Classicの途中経過は MC-UART の計算例と一致します。
 
 | 項目 | 食い違い | 扱い |
 |---|---|---|
-| 常にClassicのID | CSS、Microchipは60〜61、NIは60〜63 | 60〜61。62、63は予約のID |
+| 常にClassicのID | CSS、Microchipは60〜61、NIとTI-Fは60〜63 | 60〜61。62、63は予約のIDで、このアプリはClassicに固定しない |
+| デリミタとヘッダー | RMは2bitと35bit、他は1bitと34bit | 1bitと34bit |
+| 同期した後のスレーブのずれ | ATは±2%の範囲に調整、AN5300は±1.5%未満を求める | 数値を載せず、未確認とする |
 | データ数 | TI、NIは1〜8、CSSは2〜8 | 1〜8 |
 | ヘッダーの最大 | NIの本文に「14倍」とある | 前後の式から1.4倍の誤記とみる |
 | チェックサム | AN729は桁上がりを足さない「modulo-256」 | 桁上がりを足す(MC-UARTの計算例で確認)。AN729はLIN 1.0の時代の資料 |
-| クロックのずれ | TIは±14%、AN729は15% | ±14%。「資料1件のみ」とする |
+| クロックのずれ | TIは±14%、AN729は15% | ±14%。AN729はLIN 1.xの時代の資料 |
 | P1の反転 | NIの表は、文字にすると反転の記号が見えない | 反転する(MC-UART、CSS) |
 
 ## 確認できなかった点
 
-- マスターとスレーブの、同期した後のビットレートの精度。
+- 同期した後の、スレーブのビットレートの精度(資料で値が分かれる)。
 - デリミタの最大、byteの間と、ヘッダーとレスポンスの間の細かい制限。
 - 規格原本の章番号。

@@ -3,7 +3,7 @@
   color-scheme: light;
   --paper: #f3f4f6; --card: #ffffff; --ink: #1c2530; --soft: #55606e; --line: #ced5dd;
   --mat: #566a84; --mat-line: rgb(255 255 255 / 0.07); --mat-deep: #2f3e52; --tint: #e0e8f2;
-  --live: #d9480f; --warn: #fdf0cf; --warn-line: #e3c36b; --bad: #a61b1b;
+  --live: #c23f0c; --warn: #fdf0cf; --warn-line: #e3c36b; --bad: #a61b1b;
 }
 * { box-sizing: border-box; }
 /* スクロールバーの有無で盤面の大きさが行き来しないようにする */
@@ -84,7 +84,7 @@ main { container-type: inline-size; min-width: 0; }
 .bench { border-radius: 10px; overflow: hidden; background-color: var(--mat); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; padding: 5px 8px; background: var(--mat-deep); color: #fff; }
 .bar button { background: transparent; border-color: rgb(255 255 255 / 0.35); color: #fff; min-height: 28px; padding: 2px 9px; }
-.bar button:hover:not(:disabled) { background: rgb(255 255 255 / 0.12); border-color: #fff; }
+.bar button:hover:not(:disabled, [aria-pressed='true']) { background: rgb(255 255 255 / 0.12); border-color: #fff; }
 .bar button:disabled { color: rgb(255 255 255 / 0.5); }
 .bar button[aria-pressed='true'] { background: var(--tint); color: var(--mat-deep); }
 .bar select { min-height: 28px; padding: 2px 6px; color: var(--ink); }
@@ -203,7 +203,8 @@ tr.on { background: var(--tint); }
   .top, .notice { order: 0; }
   .samples { order: 1; } .lead { order: 2; } .stage > .bench { order: 3; } .result { order: 4; } .contest, .nodes, .faults { order: 5; }
   .form { order: 6; } .list { order: 7; } .checks { order: 8; }
-  .samples, .stage > .bench, .result, .nodes, .faults, .form { margin-bottom: 8px; }
+  .samples, .stage > .bench, .result, .contest, .nodes, .faults, .form { margin-bottom: 8px; }
+  .contest { margin-top: 0; }
   .app { grid-template-columns: minmax(0, 1fr); }
   h1 { flex-basis: 100%; }
   .top { position: static; }

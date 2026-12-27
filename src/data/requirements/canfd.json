@@ -398,9 +398,14 @@
         "title": "Bosch CAN Specification 2.0",
         "where": "Part A 3.1.5",
         "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "Microchip DS70005340B",
+        "where": "Figure 2-1",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf"
       }
     ],
-    "status": "single",
+    "status": "public",
     "basis": "standard",
     "note": "TI SLOA101は、EOFと合わせた7bitの間隔として説明しています。"
   },
@@ -550,9 +555,14 @@
         "title": "ST RM0440",
         "where": "FDCAN_PSR(DLEC)",
         "url": "https://www.st.com/resource/en/reference_manual/rm0440-stm32g4-series-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+      },
+      {
+        "title": "CTU CAN FD IP core",
+        "where": "err_detector.vhd",
+        "url": "https://github.com/Blebowski/CTU-CAN-FD"
       }
     ],
-    "status": "single",
+    "status": "public",
     "basis": "standard",
     "note": "STのFDCANはBosch M_CANを使っているため、M_CANのマニュアルと合わせて1件と数えます。"
   },
