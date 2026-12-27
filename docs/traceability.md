@@ -13,8 +13,8 @@
 | SENT-05 | 送信側 | ステータスニブルの長さは12〜27 tick | 規格 | 公開資料で確認 | tests/sent.test.ts |
 | SENT-06 | 送信側 | データニブルの長さは12〜27 tick(12 + 値) | 規格 | 公開資料で確認 | tests/sent.test.ts |
 | SENT-07 | 送信側 | データニブルの数は1〜6個 | 規格 | 公開資料で確認 | tests/sent.test.ts |
-| SENT-08 | 送信側 | 各パルスのLow時間は5 tick以上 | 規格 | 公開資料で確認 | tests/sent.test.ts |
-| SENT-09 | 送信側 | CRCは推奨方式で計算する(初期値5、最後にゼロ4bitを処理、対象はデータのみ) | 規格 | 公開資料で確認 | tests/sent.test.ts |
+| SENT-08 | 送信側 | 各パルスのLow時間は5 tick以上 | 規格 | 資料1件のみ | tests/sent.test.ts |
+| SENT-09 | 送信側 | CRCは推奨方式で計算する(初期値5、最後にゼロ4bitを処理、対象はデータのみ) | 規格 | 公開資料で確認 | tests/review.test.ts、tests/sent.test.ts |
 | SENT-10 | 送信側 | ポーズの長さは12〜768 tick | 規格 | 公開資料で確認 | tests/sent.test.ts |
 | SENT-11 | 受信側 | 同期パルスは、公称56 tickの±25%まで受け入れる | 規格 | 公開資料で確認 | tests/sent.test.ts |
 | SENT-12 | 受信側 | 直前の同期パルスとの差が1.5625%(1/64)を超えたら異常とする | 規格 | 公開資料で確認 | tests/sent.test.ts |
@@ -36,10 +36,10 @@
 | LIN-02 | 送信側 | Breakは、ドミナントが13bit以上 | 規格 | 公開資料で確認 | tests/lin.test.ts |
 | LIN-03 | 送信側 | Breakの後のデリミタは、リセッシブが1bit以上 | 規格 | 公開資料で確認 | tests/lin.test.ts |
 | LIN-04 | 送信側 | Syncの値は0x55 | 規格 | 公開資料で確認 | tests/lin.test.ts |
-| LIN-05 | 送信側 | PIDのパリティは P0 = ID0^ID1^ID2^ID4、P1 = !(ID1^ID3^ID4^ID5) | 規格 | 公開資料で確認 | tests/lin.test.ts |
+| LIN-05 | 送信側 | PIDのパリティは P0 = ID0^ID1^ID2^ID4、P1 = !(ID1^ID3^ID4^ID5) | 規格 | 公開資料で確認 | tests/lin.test.ts、tests/review.test.ts |
 | LIN-06 | 送信側 | データは1～8byte | 規格 | 公開資料で確認 | tests/lin.test.ts |
 | LIN-07 | 送信側 | 1byteは、スタート(0)、データ8bit、ストップ(1)の順に送る | 規格 | 公開資料で確認 | tests/lin.test.ts |
-| LIN-08 | 送信側 | チェックサムは、桁上がりを加えながら足して反転する。EnhancedはPIDも含める | 規格 | 公開資料で確認 | tests/lin.test.ts |
+| LIN-08 | 送信側 | チェックサムは、桁上がりを加えながら足して反転する。EnhancedはPIDも含める | 規格 | 公開資料で確認 | tests/lin.test.ts、tests/review.test.ts |
 | LIN-09 | 送信側 | ID 0x3Cと0x3Dのチェックサムは、常にClassic | 規格 | 公開資料で確認 | tests/lin.test.ts |
 | LIN-10 | 送信側 | ヘッダーの長さは、標準34bit、最大はその1.4倍 | 規格 | 公開資料で確認 | tests/lin.test.ts |
 | LIN-11 | 送信側 | レスポンスの長さは、最大で標準 10 ×(データ数 + 1)bitの1.4倍 | 規格 | 公開資料で確認 | tests/lin.test.ts |
@@ -50,7 +50,7 @@
 | LIN-16 | 受信側 | 電源電圧の60%以上をリセッシブとして受信する | 規格 | 公開資料で確認 | tests/lin.test.ts |
 | LIN-17 | 受信側 | 受信側の時計で11bit以上のドミナントをBreakとする | 規格 | 公開資料で確認 | tests/lin.test.ts |
 | LIN-18 | 受信側 | Syncから測った速さが、公称値の±14%以内なら受け入れる | 規格 | 公開資料で確認 | tests/lin.test.ts |
-| LIN-19 | 受信側 | Syncが0x55でないフレームを使わない | 規格 | 公開資料で確認 | tests/lin.test.ts |
+| LIN-19 | 受信側 | Syncが0x55でないフレームを使わない | 規格 | 資料1件のみ | tests/lin.test.ts |
 | LIN-20 | 受信側 | パリティが合わないヘッダーを無視する | 規格 | 公開資料で確認 | tests/lin.test.ts |
 | LIN-21 | 受信側 | チェックサムが合わないデータを使わない | 規格 | 公開資料で確認 | tests/lin.test.ts |
 | LIN-22 | 受信側 | 応答がない、または途中で終わったことを検出する | 規格 | 公開資料で確認 | tests/lin.test.ts |
@@ -68,9 +68,9 @@
 | CAN-03 | 送信側 | ドミナントのCANHは2.75～4.5V | 規格 | 公開資料で確認 | tests/can.test.ts |
 | CAN-04 | 送信側 | ドミナントのCANLは0.5～2.25V | 規格 | 公開資料で確認 | tests/can.test.ts |
 | CAN-05 | 送信側 | リセッシブの差動電圧(出力)は-0.5～0.05V | 規格 | 資料1件のみ | tests/can.test.ts |
-| CAN-06 | 送信側 | SOFからCRCの値まで、同じ値が5bit続いたら反対の値を1bit入れる | 規格 | 公開資料で確認 | tests/can.test.ts |
-| CAN-07 | 送信側 | CRC15は、多項式0x4599、初期値0。スタッフビットを除いたSOFからデータまでを計算する | 規格 | 公開資料で確認 | tests/can.test.ts |
-| CAN-08 | 送信側 | CRCデリミタ、ACKデリミタ、EOF(7bit)はリセッシブ | 規格 | 公開資料で確認 | tests/can.test.ts |
+| CAN-06 | 送信側 | SOFからCRCの値まで、同じ値が5bit続いたら反対の値を1bit入れる | 規格 | 公開資料で確認 | tests/can.test.ts、tests/review.test.ts |
+| CAN-07 | 送信側 | CRC15は、多項式0x4599、初期値0。スタッフビットを除いたSOFからデータまでを計算する | 規格 | 公開資料で確認 | tests/can.test.ts、tests/review.test.ts |
+| CAN-08 | 送信側 | CRCデリミタ、ACKデリミタ、EOF(7bit)はリセッシブ | 規格 | 公開資料で確認 | tests/can.test.ts、tests/review.test.ts |
 | CAN-09 | 送信側 | フレームの間に、リセッシブを3bit以上あける | 規格 | 公開資料で確認 | tests/can.test.ts |
 | CAN-10 | 送信側 | エラーフラグが重なったドミナントは6～12bit | 規格 | 公開資料で確認 | tests/can.test.ts |
 | CAN-11 | 送信側 | エラーフラグの後に、リセッシブ8bitのエラーデリミタを送る | 規格 | 公開資料で確認 | tests/can.test.ts |
@@ -79,7 +79,7 @@
 | CAN-14 | 受信側 | 差動電圧0.5V以下をリセッシブとして受信する | 規格 | 公開資料で確認 | tests/can.test.ts |
 | CAN-15 | 受信側 | スタッフの対象で、同じ値が6bit続いたらスタッフエラーとする | 規格 | 公開資料で確認 | tests/can.test.ts |
 | CAN-16 | 受信側 | CRCが合わないフレームを使わない | 規格 | 公開資料で確認 | tests/can.test.ts |
-| CAN-17 | 受信側 | 正しく受信したノードは、ACKスロットでドミナントを返す | 規格 | 公開資料で確認 | tests/can.test.ts |
+| CAN-17 | 受信側 | 正しく受信したノードは、ACKスロットでドミナントを返す | 規格 | 公開資料で確認 | tests/can.test.ts、tests/review.test.ts |
 | CAN-18 | 受信側 | RECが127を超えた後で受信に成功したら、119～127に戻す | 規格 | 公開資料で確認 | tests/can.test.ts |
 | CAN-19 | 受信側 | 固定の区間の値が違ったらフォームエラーとする | 規格 | 公開資料で確認 | tests/can.test.ts |
 | CAN-20 | 送信側 | TECかRECが128以上になったノードは、エラーパッシブになる | 規格 | 公開資料で確認 | tests/can.test.ts |

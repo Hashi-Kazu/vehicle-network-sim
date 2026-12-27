@@ -443,7 +443,7 @@
       },
       {
         "title": "CTU CAN FD IP core",
-        "where": "err_counters.vhd",
+        "where": "mac_fc_err_counters.vhd",
         "url": "https://github.com/Blebowski/CTU-CAN-FD"
       }
     ],
@@ -572,7 +572,7 @@
       },
       {
         "title": "CTU CAN FD IP core",
-        "where": "fault_confinement_rules.vhd",
+        "where": "mac_fc_rules.vhd",
         "url": "https://github.com/Blebowski/CTU-CAN-FD"
       }
     ],

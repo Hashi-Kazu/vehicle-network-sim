@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { EMPTY, IDS, load, parse, serialize, store, type ProtocolId, type Saved } from './core/save';
+import { EMPTY, IDS, intact, load, parse, serialize, store, STORAGE_KEY, type ProtocolId, type Saved } from './core/save';
 import type { Config } from './core/types';
 import { NAMES, PROTOCOLS } from './protocols';
 import { HelpDialog } from './ui/Help';
@@ -31,7 +31,28 @@ export default function App() {
   const menu = useRef<HTMLDivElement>(null);
   const protocol = PROTOCOLS[id];
 
-  useEffect(() => setKept(store(saved)), [saved]);
+  /** ほかのタブから受け取った記録。書き戻すと、向こうの新しい変更を消すことがある */
+  const received = useRef<Saved | null>(null);
+
+  useEffect(() => {
+    if (saved !== received.current) setKept(store(saved));
+  }, [saved]);
+  // 別のタブで変わった記録を取り込む。古いままだと、次の保存で相手の変更を消してしまう
+  useEffect(() => {
+    const take = (next: Saved | null) => {
+      if (!next) return;
+      received.current = next;
+      setSaved(next);
+    };
+    const onStorage = (e: StorageEvent) => e.key === STORAGE_KEY && e.newValue && take(parse(e.newValue));
+    const onShow = (e: PageTransitionEvent) => e.persisted && take(load());
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('pageshow', onShow);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', onShow);
+    };
+  }, []);
   useEffect(() => {
     const onHash = () => setPlace(place());
     window.addEventListener('hashchange', onHash);
@@ -53,7 +74,8 @@ export default function App() {
     URL.revokeObjectURL(a.href);
   };
   const importFile = async (file: File) => {
-    const data = parse(await file.text());
+    const text = await file.text();
+    const data = intact(text) ? parse(text) : null;
     if (!data) return setMessage({ bad: true, text: 'このファイルは読み込めません。このアプリで書き出したJSONを選んでください。いまの記録は変わっていません。' });
     setSaved(data);
     setStart((s) => ({ key: s.key + 1, value: null }));

@@ -115,6 +115,8 @@ export interface Fault {
   fix: string;
   /** フレーム間の比較がいるので、連続送信に切り替える */
   sequence?: boolean;
+  /** この設定のときだけ選べる。無ければいつでも選べる */
+  show?: (c: Config) => boolean;
 }
 
 export interface Sample {

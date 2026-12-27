@@ -62,6 +62,17 @@ export function parse(text: string): Saved | null {
   }
 }
 
+/** 項目の形がそろっているか。ファイルから読み込むときは、一部だけ消えるのを防ぐため、形の壊れたものを断る */
+export function intact(text: string): boolean {
+  try {
+    const { configs, lessons, quizzes, originals } = JSON.parse(text);
+    const plain = (v: unknown) => !!v && typeof v === 'object' && !Array.isArray(v);
+    return plain(configs) && plain(originals) && Array.isArray(lessons) && Array.isArray(quizzes);
+  } catch {
+    return false;
+  }
+}
+
 // ブラウザの設定によっては保存領域を使えない。その場合も動くようにする
 export function load(): Saved {
   try {

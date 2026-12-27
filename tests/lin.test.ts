@@ -194,6 +194,13 @@ describe('異常', () => {
   test('[LIN-25][LIN-26] 未確認の要件は、適合と表示しない', () => {
     for (const id of ['LIN-25', 'LIN-26']) expect(verdict(id, run())).toBe('判定不可');
   });
+  test('チェックサムが合っていても、その後にbyteが続けば「多い」とする', () => {
+    // 1byteを、スタート(0)、LSBファーストの8bit、ストップ(1)に並べる。0x01 のClassicのチェックサムは 0xFE
+    const byte = (v: number) => `0${[...v.toString(2).padStart(8, '0')].reverse().join('')}1`;
+    const got = receiveLin(wave([D, '1', ...[0x55, 0x50, 0x01, 0xfe, 0x01].map(byte)].join(' ')), { baud: 20000, length: 1, model: 'classic' });
+    expect(got.frames[0].bytes.map((b) => b.value)).toEqual([1, 0xfe]);
+    expect(got.frames[0].issues.map((x) => x.code)).toEqual(['extra']);
+  });
   test('データ数の設定が違うと、足りない、または多いと分かる', () => {
     expect(run({ rxSame: false, rxLength: 5 }).codes).toEqual(['incomplete']);
     expect(run({ rxSame: false, rxLength: 3, data: [1, 2, 3, 4], rxModel: 'enhanced' }).codes).toContain('checksum');

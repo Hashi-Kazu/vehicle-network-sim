@@ -126,6 +126,20 @@ describe('境界値', () => {
     expect(got.frames[1].ok).toBe(ok);
     if (!ok) expect(got.frames[1].issues[0].code).toBe('sync-step');
   });
+  test('[SENT-12] 少しずつ遅くなるtick(1回の差は1%)は、全体で1/64を超えても受け入れる', () => {
+    // 正常な6フレームを、フレームごとに1%ずつ引き伸ばしてつなぐ
+    const tx = sent.transmit(sent.defaults, { ...SINGLE, count: 6 });
+    const frames = tx.frames;
+    const starts = [frames[0].start];
+    frames.forEach((f, i) => starts.push(starts[i] + (f.end - f.start) * (1 + i / 100)));
+    const move = (t: number) => {
+      const i = Math.max(0, frames.findIndex((f) => t < f.end) < 0 ? 5 : frames.findIndex((f) => t < f.end));
+      return starts[i] + (t - frames[i].start) * (1 + i / 100);
+    };
+    const points = tx.signal.traces[0].points.map(([t, v]) => [move(t), v] as [number, number]);
+    const got = receiveSent({ traces: [{ name: '信号', points }], end: move(tx.signal.end) }, sentRx(sent.rxSettings(sent.defaults)));
+    expect(got.frames.map((f) => f.ok)).toEqual(Array(6).fill(true));
+  });
   const custom = (ticks: number[]) => {
     const points: [number, number][] = [[0, 5]];
     let t = 30;
@@ -207,6 +221,40 @@ describe('異常', () => {
       expect(got.loose).toEqual([]);
     }
   });
+});
+
+describe('フレーム全体の長さをそろえる設定', () => {
+  test('[SENT-10] ポーズが768 tickを超える組み合わせは、入力の誤りとして知らせる', () => {
+    // データ[9]は、CRCまでが 56 + 12 + 21 + (12 + CRC) tick
+    const body = 56 + 12 + 21 + 12 + crc4([9]);
+    const c = (frameTicks: number, more = {}) => ({ ...sent.defaults, pauseMode: 'frame', data: [9], frameTicks, ...more }) as Config;
+    expect(sent.check(c(body + 768))).toBeNull();
+    expect(sent.check(c(body + 769))).toContain('768');
+    expect(sent.check(c(body + 769, { pauseMode: 'fixed' }))).toBeNull();
+    expect(verdict('SENT-10', run(c(body + 768)))).toBe('適合');
+  });
+  test('[SENT-10] 入力検査を通った設定では、連続送信でもポーズが範囲に入り、断線と間違えない', () => {
+    const r = random(12);
+    let used = 0;
+    for (let n = 0; n < 400; n++) {
+      const c = {
+        ...sent.defaults, pauseMode: 'frame', data: Array.from({ length: 1 + r(6) }, () => r(16)), frameTicks: 282 + r(641), count: r(2) === 1, status: r(4),
+        slow: ['none', 'short', 'enhanced12'][r(3)], slowId: r(16), slowData: r(256), tickError: [-20, 0, 20][r(3)],
+      } as Config;
+      if (sent.check(c)) continue;
+      used++;
+      const x = run(c, { count: 18 });
+      expect(x.codes, JSON.stringify(c)).toEqual([]);
+      for (let i = 0; i < 18; i++) expect(verdict('SENT-10', x, i), JSON.stringify(c)).toBe('適合');
+    }
+    expect(used).toBeGreaterThan(100);
+  });
+});
+
+test('「tickのずれ +22%」は、1フレームなら受信でき、連続送信の1フレームだけなら直前との差で異常になる。説明にも両方を書く', () => {
+  expect(run({}, { fault: 'tick-over' }).codes).toEqual([]);
+  expect(run({}, { fault: 'tick-over', from: 3, count: 6 }).codes).toEqual(['sync-step']);
+  expect(sent.faults.find((f) => f.id === 'tick-over')!.why).toMatch(/連続送信.*1\/64/);
 });
 
 describe('Slow Channel', () => {

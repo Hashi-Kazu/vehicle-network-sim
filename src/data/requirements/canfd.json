@@ -558,7 +558,7 @@
       },
       {
         "title": "CTU CAN FD IP core",
-        "where": "err_detector.vhd",
+        "where": "mac_pc_err_detector.vhd",
         "url": "https://github.com/Blebowski/CTU-CAN-FD"
       }
     ],

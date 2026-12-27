@@ -144,7 +144,7 @@ IDの区間で、リセッシブを送ったのにドミナントを見たノー
 
 ## 独立した確認
 
-計数の規則は、チェコ工科大学の公開実装 [CTU CAN FD](https://github.com/Blebowski/CTU-CAN-FD) の `fault_confinement_rules.vhd` と `err_counters.vhd` でも確かめました。フレームの間隔3bitと復帰の128回は、[Microchip DS70005340B](https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf) の Figure 2-1、13-1 とも一致します。別エージェントとの照合は [verification.md](verification.md) にあります。
+計数の規則は、チェコ工科大学の公開実装 [CTU CAN FD](https://github.com/Blebowski/CTU-CAN-FD) の `mac_fc_rules.vhd` と `mac_fc_err_counters.vhd` でも確かめました。フレームの間隔3bitと復帰の128回は、[Microchip DS70005340B](https://ww1.microchip.com/downloads/en/DeviceDoc/dsPIC33-PIC24-FRM,-CAN-Flexible-Data-Rate-(FD)-Protocol-Module-DS70005340B.pdf) の Figure 2-1、13-1 とも一致します。別エージェントとの照合は [verification.md](verification.md) にあります。
 
 ## 確認できなかった点
 

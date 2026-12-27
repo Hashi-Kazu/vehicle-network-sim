@@ -105,6 +105,17 @@ function transmit(c: Config, run: Run): Transmission {
   return { signal: { traces: [{ name: '信号', points: pen.points }], end: pen.time }, frames };
 }
 
+/** 「フレーム全体の長さをそろえる」とき、いちばん長くなるポーズ。連続送信でデータが変わる場合も含める */
+function longestPause(c: Config): number {
+  const data = c.data as number[];
+  const lasts = c.count ? Array.from({ length: 16 }, (_, i) => i) : [data[data.length - 1]];
+  const bodies = lasts.map((last) => {
+    const d = [...data.slice(0, -1), last];
+    return 56 + 12 + (Number(c.status) & 3) + d.reduce((a, v) => a + 12 + v, 0) + 12 + crc4(d, c.crcMode as CrcMode);
+  });
+  return Number(c.frameTicks) - Math.min(...bodies);
+}
+
 function rxSettings(c: Config): Config {
   if (!c.rxSame) return { rxTick: c.rxTick, rxNibbles: c.rxNibbles, rxCrc: c.rxCrc, rxPause: c.rxPause };
   // 送信側と前もって取り決めた公称値。ずれや異常は含まない
@@ -232,7 +243,7 @@ export const sent: Protocol = {
   ],
   faults: [
     { id: 'crc', label: 'CRC不一致', what: 'CRCのニブルを、正しい値から1bit変えました。', why: '受信側がデータから計算したCRCと、受け取ったCRCが合いません。', fix: 'データの化けか、送受信のCRC方式(推奨、旧方式)の違いを疑います。' },
-    { id: 'tick-over', label: 'tickのずれ +22%', what: '送信側のtickを、公称値より22%長くしました。', why: '送信側の許容差±20%は超えていますが、受信側の範囲±25%には入るため、受信はできます。', fix: '「受信できたから合格」とは言えません。送信側と受信側の要件を分けて判定します。' },
+    { id: 'tick-over', label: 'tickのずれ +22%', what: '送信側のtickを、公称値より22%長くしました。', why: '送信側の許容差±20%は超えていますが、受信側の範囲±25%には入るため、このフレームだけを見れば受信できます。ただし、連続送信の途中で1フレームだけ変わると、直前の同期との差が1/64を超えるので、そちらで異常になります。', fix: '「受信できたから合格」とは言えません。送信側と受信側の要件を分けて判定します。' },
     { id: 'sync-range', label: '同期が範囲外 +30%', what: '送信側のtickを、公称値より30%長くしました。', why: '同期パルスが、受信側の範囲±25%を外れました。', fix: '送信側のクロックか、受信側のtickの設定を確かめます。' },
     { id: 'sync-step', label: '同期の急な変化 +3%', what: '途中のフレームだけ、tickを3%長くしました。', why: '1つ1つは範囲内でも、直前の同期パルスとの差が1/64(1.5625%)を超えています。', fix: '連続送信で、フレームの間の差を見ます。', sequence: true },
     { id: 'nibble-range', label: 'ニブルの長さが範囲外', what: 'データの1個目を30 tickにしました。', why: 'ニブルは12〜27 tickです。30 tickに対応する値はありません。', fix: 'エッジの欠けや、送信側のタイマーの誤りを疑います。' },
@@ -246,6 +257,11 @@ export const sent: Protocol = {
     if (c.slow === 'short' && (Number(c.slowId) > 15 || Number(c.slowData) > 255)) return 'Shortのメッセージは、IDが0〜15、データが0〜255です。';
     if (c.slow === 'enhanced12' && Number(c.slowData) > 4095) return 'データ12bitのEnhancedでは、データは0〜4095です。';
     if (c.slow === 'enhanced16' && Number(c.slowId) > 15) return 'データ16bitのEnhancedでは、IDは0〜15です。';
+    if (c.pauseMode === 'frame') {
+      const { max } = limits('SENT-10');
+      const over = longestPause(c) - max;
+      if (over > 0) return `ポーズが${max} tickを超えます。「フレーム全体」を${Number(c.frameTicks) - over} tick以下にしてください。`;
+    }
     return null;
   },
   transmit,

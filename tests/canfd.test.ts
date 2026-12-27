@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { judge, requirement } from '../src/core/requirements';
 import { SINGLE, type Config, type Run } from '../src/core/types';
 import { buildCan, crcBits, FD_LENGTHS, fdCrc, fromBits, stuffCode, toBits, type Bit } from '../src/protocols/can/frame';
-import { bitText } from '../src/protocols/can';
+import { bitText, can } from '../src/protocols/can';
 import { Parser } from '../src/protocols/can/parser';
 import type { CanFrame } from '../src/protocols/can/receive';
 import { canfd, compare, duration } from '../src/protocols/canfd';
@@ -257,13 +257,16 @@ describe('境界値', () => {
     expect(run({ id: 0x555, data: [0xe0] }).codes).toEqual([]);
   });
   test('[FD-08] 動的スタッフビットが7、8、9個でも、余りで正しく送る', () => {
-    const found = new Set<number>();
-    for (let n = 0; n <= 16; n++) {
-      const r = run({ id: 0x555, data: [...Array(FD_LENGTHS.includes(n) ? n : 0).fill(0)] });
-      expect(r.codes).toEqual([]);
-      found.add(r.first.parser.sc!.count);
-    }
-    expect([7, 8, 9].every((x) => found.has(x) || [...found].some((y) => y > 8))).toBe(true);
+    // 0が続くデータの長さを変えて、7、8、9個ちょうどのフレームを探す
+    const codes = new Map<number, number>();
+    for (const n of FD_LENGTHS.slice(0, 10))
+      for (const id of [0x555, 0x155, 0x001]) {
+        const r = run({ id, data: Array(n).fill(0) });
+        expect(r.codes).toEqual([]);
+        codes.set(r.first.parser.sc!.count, r.first.parser.sc!.got);
+      }
+    // 余り7、0、1のグレイコード(100、000、001)と偶数パリティ
+    expect([7, 8, 9].map((x) => codes.get(x))).toEqual([0b1001, 0b0000, 0b0011]);
   });
   test('[FD-12] resが1なら、フォームエラーにする', () => {
     const wire = buildCan({ id: 0x155, ext: false, data: [1], fd: true }).wire.map((b) => b.bit);
@@ -297,11 +300,33 @@ describe('境界値', () => {
     const b = buildCan({ id: 0x155, ext: false, data: [1], fd: true });
     const old = crcBits(b.covered, 17, 0x1685b, 0);
     expect(old).not.toBe(b.crc);
-    expect(fromBits(toBits(old, 17))).toBe(old);
+    const crcOf = (value: number) => {
+      const built = buildCan({ id: 0x155, ext: false, data: [1], fd: true }, { crc: b.crc ^ value });
+      return parse(built.wire.map((w) => w.bit)).error;
+    };
+    expect(crcOf(b.crc)).toBeNull();
+    expect(crcOf(old)).toEqual({ code: 'crc', field: 'crc' });
   });
   test('[FD-03][FD-04][FD-05][FD-06][FD-19][FD-20][FD-11][FD-16] 正常なフレームは適合する', () => {
     const r = run({}, { count: 2 });
     for (const id of ['01', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '16', '19', '20', '21', '22', '23', '24', '25']) expect(verdict(`FD-${id}`, r), id).toBe('適合');
+  });
+  test('CANのフレームを送る設定では、CAN FDにしかない異常を選べない。選べる異常は、必ず起きる', () => {
+    const c = { ...canfd.defaults, fd: false, data: [0x11, 0x22] } as Config;
+    const list = (x: Config) => canfd.faults.filter((f) => !f.show || f.show(x)).map((f) => f.id);
+    expect(list(canfd.defaults)).toEqual(['bit', 'stuff', 'count', 'fixed', 'crc', 'form', 'ack']);
+    expect(list(c)).toEqual(['bit', 'stuff', 'crc', 'form', 'ack']);
+    for (const fault of list(c)) expect(run(c, { fault }).codes, fault).not.toEqual([]);
+  });
+  test('ビット誤りの説明は、データに1が無いときの場所(CRC)にも合っている', () => {
+    for (const data of [[], [0, 0]]) {
+      const [bad, good] = [run({ data }, { fault: 'bit' }), run({ data })];
+      const [a, b] = [bad.tx.signal.traces[0].points, good.tx.signal.traces[0].points];
+      const at = a.findIndex((p, i) => String(p) !== String(b[i]));
+      const t = Math.min(a[at][0], b[at][0]);
+      expect(good.tx.frames[0].segments.find((s) => t >= s.start - 1e-6 && t < s.end)!.name).toBe('CRC');
+    }
+    for (const p of [can, canfd]) expect(p.faults.find((f) => f.id === 'bit')!.what).toContain('CRC');
   });
   test('設定の誤り: CANの8byte超え、データ区間が遅い', () => {
     expect(canfd.check({ ...canfd.defaults, fd: false })).toContain('8byteまで');

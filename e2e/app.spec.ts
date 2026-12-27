@@ -311,3 +311,54 @@ test('PC幅では波形の右に受信結果が並び、スマホ幅では波形
   const tops = await page.evaluate(() => ['.samples', '.bench', '.result', '.faults', '.form', '.checks'].map((s) => document.querySelector(s)!.getBoundingClientRect().top));
   expect(tops).toEqual([...tops].sort((a, b) => a - b));
 });
+
+test('2つのタブで開いても、片方の記録がもう片方で消えない', async ({ page, context }) => {
+  await open(page, 'sent/lesson');
+  const other = await context.newPage();
+  await open(other, 'lin/lab');
+  await expect(other.getByTestId('verdict')).toBeVisible();
+  await page.getByRole('button', { name: '読み終えて次へ' }).click();
+  await open(page, 'sent/lab');
+  await page.getByLabel('データ(ニブル、0〜15)').fill('4 4 4');
+  await page.locator('.checks li button').first().click();
+  await page.locator('.checks li.open').getByRole('checkbox').check();
+  await other.getByLabel('ID(00〜3F)').fill('2');
+  await other.close();
+  await page.reload();
+  await expect(page.getByLabel('データ(ニブル、0〜15)')).toHaveValue('4 4 4');
+  await page.locator('.checks li button').first().click();
+  await expect(page.locator('.checks li.open').getByRole('checkbox')).toBeChecked();
+  await open(page, 'sent/lesson');
+  await expect(page.getByText(/読み終えた数 1 /)).toBeVisible();
+  await open(page, 'lin/lab');
+  await expect(page.getByLabel('ID(00〜3F)')).toHaveValue('2');
+});
+
+test('形の壊れた記録は読み込まず、いまの記録を残す', async ({ page }) => {
+  await open(page, 'sent/lab');
+  await page.getByLabel('データ(ニブル、0〜15)').fill('9 9 9');
+  await page.getByLabel('記録のファイルを開く').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"vehicle-network-sim","version":1,"configs":"x","lessons":[],"quizzes":[],"originals":{}}') });
+  await expect(page.getByRole('alert')).toContainText('読み込めません');
+  await expect(page.getByLabel('データ(ニブル、0〜15)')).toHaveValue('9 9 9');
+});
+
+test('CAN FD: CANのフレームを送る設定にすると、CAN FDだけの異常は選べなくなり、起きていない異常の説明も出ない', async ({ page }) => {
+  await open(page, 'canfd/lab');
+  await page.getByLabel('データ(16進数)').fill('11 22');
+  const faults = page.getByRole('region', { name: '異常を起こす' });
+  await faults.getByRole('button', { name: 'Stuff Countの誤り' }).click();
+  await expect(page.getByTestId('verdict')).toHaveText('エラー');
+  await page.getByLabel('CAN FDで送る(FDF = 1)').uncheck();
+  await expect(page.getByTestId('verdict')).toHaveText('OK');
+  await expect(faults.getByRole('button', { name: 'Stuff Countの誤り' })).toHaveCount(0);
+  await expect(faults.locator('.fault')).toHaveCount(0);
+});
+
+test('SENT: ポーズが長くなりすぎる組み合わせは、理由を出して受け付けない', async ({ page }) => {
+  await open(page, 'sent/lab');
+  await page.getByLabel('データ(ニブル、0〜15)').fill('9');
+  await page.getByLabel('ポーズ', { exact: true }).selectOption('frame');
+  await page.getByLabel('フレーム全体').fill('922');
+  await expect(page.getByRole('region', { name: '送信データ' }).getByRole('alert')).toContainText('768');
+  await expect(page.locator('.checks [data-verdict="不適合"]')).toHaveCount(0);
+});

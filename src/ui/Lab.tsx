@@ -33,7 +33,7 @@ export function Lab({ protocol, config, onConfig, start, originals, onOriginal }
   originals: Record<string, string>;
   onOriginal: (id: string, on: boolean) => void;
 }) {
-  const [fault, setFault] = useState<string | null>(start?.fault ?? null);
+  const [picking, setFault] = useState<string | null>(start?.fault ?? null);
   const [sequence, setSequence] = useState(!!start?.sequence);
   const [count, setCount] = useState(protocol.counts[0]);
   const [forever, setForever] = useState(false);
@@ -47,6 +47,10 @@ export function Lab({ protocol, config, onConfig, start, originals, onOriginal }
   const valid = useRef(config);
   if (!protocol.check(config)) valid.current = config;
   const used = valid.current;
+  // CAN FDのフレームにしかない異常など、いまの設定では起こせないものは出さない
+  const faults = protocol.faults.filter((f) => !f.show || f.show(used));
+  const info = faults.find((f) => f.id === picking);
+  const fault = info?.id ?? null;
   const from = Math.min(3, count - 1);
   const run = useMemo<Run>(
     () => (sequence ? { fault, from, length: forever ? count : 1, count } : { fault, from: 0, length: 1, count: 1 }),
@@ -70,7 +74,6 @@ export function Lab({ protocol, config, onConfig, start, originals, onOriginal }
   const results = REQUIREMENTS[protocol.id].map((r) => ({ r, ...judge(r, measured[r.id], !!originals[r.id]) }));
   const highlight = results.find((x) => x.r.id === picked)?.shown ?? null;
 
-  const info = protocol.faults.find((f) => f.id === fault);
   const press = (id: string) => {
     const next = fault === id ? null : id;
     const f = protocol.faults.find((x) => x.id === next);
@@ -226,7 +229,7 @@ export function Lab({ protocol, config, onConfig, start, originals, onOriginal }
             <section className="panel faults" aria-label="異常を起こす">
               <h2>異常を起こす</h2>
               <div className="chips">
-                {protocol.faults.map((f) => <button key={f.id} aria-pressed={f.id === fault} className={f.id === fault ? 'live' : ''} onClick={() => press(f.id)}>{f.label}</button>)}
+                {faults.map((f) => <button key={f.id} aria-pressed={f.id === fault} className={f.id === fault ? 'live' : ''} onClick={() => press(f.id)}>{f.label}</button>)}
               </div>
               {info ? <FaultNote key={info.id} what={info.what} why={info.why} fix={info.fix} /> : <p className="muted">押すと、正常なときの波形(点線)と重ねて比べられます。もう一度押すと戻ります。</p>}
             </section>

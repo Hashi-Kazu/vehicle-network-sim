@@ -173,6 +173,8 @@ function measure(signal: Signal, reception: Reception, index: number, settings: 
 }
 
 const DATA_BAUDS = [500, 1000, 2000, 5000, 8000].map((v) => ({ value: v, label: v < 1000 ? `${v}kbit/s` : `${v / 1000}Mbit/s` }));
+/** CAN FDのフレームにしかない場所の異常は、CANのフレームでは起こせない */
+const isFd = (c: Config) => !!c.fd;
 const ramp = (n: number) => Array.from({ length: n }, (_, i) => (i * 17) & 255);
 const DEFAULTS: Config = {
   id: 0x123, ext: false, data: ramp(12), fd: true, brs: true, baud: 500, dataBaud: 2000, sample: 80, sampleData: 80,
@@ -213,10 +215,10 @@ export const canfd: Protocol = {
     { id: 'arb', title: '2台が同時に送る', tryThis: '順番争いの間は遅いままです。勝者が決まった後に速くします。', config: { arb: true } },
   ],
   faults: [
-    { id: 'bit', label: 'ビット誤り', what: 'データの1bitを、外からの乱れで反転させました。', why: '送信側のAは、送った値と線の値が違うことに気付き、元の速さに戻してからエラーフラグを出しました。', fix: '速い区間の途中から、急に長い0が続く場所を探します。' },
+    { id: 'bit', label: 'ビット誤り', what: 'データの1bitを、外からの乱れで反転させました(データに1のビットが無いときは、CRCの1bitです)。', why: '送信側のAは、送った値と線の値が違うことに気付き、元の速さに戻してからエラーフラグを出しました。', fix: '速い区間の途中から、急に長い0が続く場所を探します。' },
     { id: 'stuff', label: 'スタッフエラー', what: '送信側が、データまでの区間のスタッフビットを反転しました。', why: '同じ値が6bit続きました。', fix: '「S」の印の前後で、同じ値がいくつ続いているかを数えます。' },
-    { id: 'count', label: 'Stuff Countの誤り', what: 'スタッフビットの数を、1つ多く知らせました。CRCは、その値で正しく計算しています。', why: 'CRCは合っていますが、受信側が数えた数と違います。CRCエラーとして扱い、ACKを返しません。', fix: 'CRCとStuff Countを、別々に確かめます。' },
-    { id: 'fixed', label: '固定スタッフビットの誤り', what: '固定スタッフビットを1つ、直前のビットと同じ値にしました。', why: '必ず反対になるはずの場所です。スタッフエラーではなく、フォームエラーとして扱います。', fix: '「F」の印が、すぐ前のビットの反対になっているかを見ます。' },
+    { id: 'count', show: isFd, label: 'Stuff Countの誤り', what: 'スタッフビットの数を、1つ多く知らせました。CRCは、その値で正しく計算しています。', why: 'CRCは合っていますが、受信側が数えた数と違います。CRCエラーとして扱い、ACKを返しません。', fix: 'CRCとStuff Countを、別々に確かめます。' },
+    { id: 'fixed', show: isFd, label: '固定スタッフビットの誤り', what: '固定スタッフビットを1つ、直前のビットと同じ値にしました。', why: '必ず反対になるはずの場所です。スタッフエラーではなく、フォームエラーとして扱います。', fix: '「F」の印が、すぐ前のビットの反対になっているかを見ます。' },
     { id: 'crc', label: 'CRC不一致', what: 'CRCの値を1bit変えて送りました。', why: '受信側が計算した値と合わないので、ACKを返しません。', fix: 'データの長さで、CRC17とCRC21のどちらを使うかも確かめます。' },
     { id: 'form', label: 'フォームエラー', what: 'CRCデリミタを、0(ドミナント)で送りました。', why: '必ず1になるはずの場所が0でした。', fix: '固定の区間(CRCデリミタ、ACKデリミタ、EOF)を順に見ます。' },
     { id: 'ack', label: 'ACKなし', what: '受信側のノードを、線から外しました。', why: 'ACKスロットで、だれもドミナントを出しませんでした。', fix: '相手の電源、断線のほかに、相手がCAN FDに対応しているかも確かめます。' },
