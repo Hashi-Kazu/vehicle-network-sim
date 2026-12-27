@@ -1,0 +1,16 @@
+[
+  { "term": "tick", "en": "クロックティック", "text": "SENTの時間の単位。1 tickは3〜90usの中から製品ごとに決めます。", "where": "SENT" },
+  { "term": "ニブル", "en": "Nibble", "text": "4bitのまとまり。0〜15の値を表します。", "where": "SENT" },
+  { "term": "同期パルス", "en": "Sync / Calibration pulse", "text": "56 tickの区間。受信側が、実際の1 tickの長さを測るために使います。", "where": "SENT" },
+  { "term": "ステータス", "en": "Status and Communication nibble", "text": "同期の次のニブル。状態の表示と、Slow Channelに使います。", "where": "SENT" },
+  { "term": "ポーズ", "en": "Pause pulse", "text": "CRCの後の任意の区間。フレーム全体の長さをそろえるときなどに使います。", "where": "SENT" },
+  { "term": "Slow Channel", "en": "Serial message", "text": "ステータスのbit3とbit2を使い、何フレームもかけて1つのメッセージを送る仕組み。ShortとEnhancedがあります。", "where": "SENT" },
+  { "term": "立ち下がり", "en": "Falling edge", "text": "電圧がHighからLowに変わるところ。SENTは、この間隔だけで値を表します。", "where": "SENT、LIN" },
+  { "term": "CRC", "en": "Cyclic Redundancy Check", "text": "データから計算する誤り検出の値。受信側も同じ計算をして、合わなければ化けたと判断します。", "where": "SENT、CAN、CAN FD" },
+  { "term": "多項式", "en": "Generator polynomial", "text": "CRCの計算方法を決める値。同じデータでも、多項式や初期値が違えばCRCは変わります。", "where": "SENT、CAN、CAN FD" },
+  { "term": "許容差", "en": "Tolerance", "text": "ずれてもよい幅。送信側が守る幅と、受信側が受け入れる幅は別の値です。", "where": "共通" },
+  { "term": "プルアップ抵抗", "en": "Pull-up resistor", "text": "だれも信号線をLowにしていないとき、Highに引いておくための抵抗。", "where": "SENT、LIN" },
+  { "term": "断線", "en": "Open circuit", "text": "線が切れて電気が通らない状態。", "where": "共通" },
+  { "term": "短絡", "en": "Short circuit", "text": "本来つながらない線どうしが触れている状態。ショートとも言います。", "where": "共通" },
+  { "term": "ECU", "en": "Electronic Control Unit", "text": "車に載っている制御用のコンピューター。", "where": "共通" }
+]

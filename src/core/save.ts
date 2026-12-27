@@ -1,0 +1,85 @@
+// 保存と読み込み。キー名と形式は、利用者のデータを失わないように変えないこと
+import { PROTOCOLS } from '../protocols';
+import { REQUIREMENTS } from './requirements';
+import type { Config, Field, Value } from './types';
+
+export const STORAGE_KEY = 'vehicle-network-sim:v1';
+export type ProtocolId = 'sent' | 'lin' | 'can' | 'canfd';
+export const IDS: ProtocolId[] = ['sent', 'lin', 'can', 'canfd'];
+
+export interface Saved {
+  configs: Partial<Record<ProtocolId, Config>>;
+  /** 読み終えたレッスンと、正解したクイズ */
+  lessons: string[];
+  quizzes: string[];
+  /** 利用者が規格原本と照合した要件と、その日付 */
+  originals: Record<string, string>;
+}
+export const EMPTY: Saved = { configs: {}, lessons: [], quizzes: [], originals: {} };
+
+export const serialize = (s: Saved) => JSON.stringify({ app: 'vehicle-network-sim', version: 1, ...s }, null, 2);
+
+const texts = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.length < 80))].slice(0, 500) : []);
+
+/** 入力欄の決まりに合う値だけを通す */
+export function validValue(f: Field, v: unknown): v is Value {
+  if (f.type === 'check') return typeof v === 'boolean';
+  if (f.type === 'select') return !!f.options?.some((o) => o.value === v);
+  if (f.type === 'nibbles' || f.type === 'bytes') {
+    const top = f.type === 'nibbles' ? 15 : 255;
+    return Array.isArray(v) && v.length >= (f.min ?? 0) && v.length <= (f.max ?? 64) && v.every((x) => Number.isInteger(x) && x >= 0 && x <= top);
+  }
+  return typeof v === 'number' && Number.isFinite(v) && v >= (f.min ?? -Infinity) && v <= (f.max ?? Infinity) && (f.step !== 1 || Number.isInteger(v));
+}
+
+function configOf(id: ProtocolId, raw: unknown): Config | null {
+  const p = PROTOCOLS[id];
+  if (!p || !raw || typeof raw !== 'object') return null;
+  const c: Config = { ...p.defaults };
+  for (const f of p.fields) {
+    const v = (raw as Record<string, unknown>)[f.key];
+    if (validValue(f, v)) c[f.key] = v;
+  }
+  return p.check(c) ? null : c;
+}
+
+/** 壊れたデータや、ほかのアプリのデータは null */
+export function parse(text: string): Saved | null {
+  try {
+    const data = JSON.parse(text);
+    if (data?.app !== 'vehicle-network-sim' || data.version !== 1) return null;
+    const known = new Set(Object.values(REQUIREMENTS).flat().map((r) => r.id));
+    const configs: Saved['configs'] = {};
+    for (const id of IDS) {
+      const c = configOf(id, data.configs?.[id]);
+      if (c) configs[id] = c;
+    }
+    const originals: Saved['originals'] = {};
+    for (const [id, date] of Object.entries(data.originals ?? {})) if (known.has(id) && typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) originals[id] = date;
+    return { configs, lessons: texts(data.lessons), quizzes: texts(data.quizzes), originals };
+  } catch {
+    return null;
+  }
+}
+
+// ブラウザの設定によっては保存領域を使えない。その場合も動くようにする
+export function load(): Saved {
+  try {
+    const text = localStorage.getItem(STORAGE_KEY);
+    if (!text) return EMPTY;
+    const saved = parse(text);
+    // 読めないデータは、上書きされる前に別の場所へ取っておく
+    if (!saved) localStorage.setItem(`${STORAGE_KEY}:unreadable`, text);
+    return saved ?? EMPTY;
+  } catch {
+    return EMPTY;
+  }
+}
+export function store(s: Saved): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, serialize(s));
+    return true;
+  } catch {
+    return false;
+  }
+}

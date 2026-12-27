@@ -33,3 +33,184 @@ input[type='number'] { width: 76px; }
 .group > button[aria-pressed='true'] { z-index: 1; }
 
 .crash { display: grid; gap: 12px; justify-items: start; padding: 24px; }
+
+/* 全体の配置 */
+.app { display: grid; grid-template-columns: 244px minmax(0, 1fr); gap: 0 10px; padding: 0 8px 16px; }
+.app.wide { grid-template-columns: minmax(0, 1fr); }
+.top { grid-column: 1 / -1; position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 0; background: var(--paper); }
+.top .end { margin-left: auto; }
+.menu { inset: 44px 8px auto auto; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; box-shadow: 0 8px 24px rgb(25 38 55 / 0.18); }
+.menu:popover-open { display: grid; gap: 6px; }
+.menu button, .menu .file { text-align: left; }
+.menu hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 2px 0; }
+.file { display: inline-flex; align-items: center; position: relative; }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; font-size: 0; }
+.file:focus-within { outline: 3px solid #f59f00; }
+.notice { grid-column: 1 / -1; background: var(--warn); border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; }
+footer { grid-column: 1 / -1; margin-top: 14px; color: var(--soft); font-size: 12px; text-align: center; }
+.soon { display: grid; }
+
+/* 入力 */
+aside { align-self: start; display: grid; gap: 8px; min-width: 0; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 0; }
+.panel h3 { font-size: 13px; }
+.samples { display: grid; gap: 4px; }
+.samples button { text-align: left; white-space: normal; padding: 3px 8px; }
+.form { display: grid; gap: 7px; }
+.form details, .form details[open] { display: grid; gap: 7px; }
+.form details > :not(summary) { margin-top: 7px; }
+summary { cursor: pointer; }
+.field { display: grid; gap: 2px; }
+.field > label { font-size: 12px; color: var(--soft); }
+.field > span { display: flex; align-items: center; gap: 4px; }
+.field input { width: 92px; }
+.field.long input { width: 100%; min-width: 0; font-family: ui-monospace, Consolas, monospace; }
+.field small, .form .muted { font-size: 11px; }
+input[type='text'], input[type='search'] { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; min-height: 30px; }
+input[aria-invalid='true'] { border-color: var(--bad); background: #fff5f5; }
+.check { align-items: flex-start; }
+.check input { margin-top: 3px; flex: none; }
+
+/* 作業机。幅があれば、結果を波形の右に並べる */
+main { container-type: inline-size; min-width: 0; }
+.lead { background: var(--tint); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+.work > div { min-width: 0; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px; margin-top: 8px; align-items: start; }
+@container (min-width: 900px) {
+  .work.beside { display: grid; grid-template-columns: minmax(0, 1fr) 286px; grid-template-rows: auto 1fr; gap: 0 10px; align-items: start; }
+  .work.beside > .tools { grid-template-columns: minmax(0, 1fr); margin-top: 0; grid-area: 1 / 2 / 3 / 3; }
+  .work.beside > .checks { grid-area: 2 / 1; }
+}
+.bench { border-radius: 10px; overflow: hidden; background-color: var(--mat); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; padding: 5px 8px; background: var(--mat-deep); color: #fff; }
+.bar button { background: transparent; border-color: rgb(255 255 255 / 0.35); color: #fff; min-height: 28px; padding: 2px 9px; }
+.bar button:hover:not(:disabled) { background: rgb(255 255 255 / 0.12); border-color: #fff; }
+.bar button:disabled { color: rgb(255 255 255 / 0.5); }
+.bar button[aria-pressed='true'] { background: var(--tint); color: var(--mat-deep); }
+.bar select { min-height: 28px; padding: 2px 6px; color: var(--ink); }
+.bar.run { border-bottom: 1px solid rgb(255 255 255 / 0.15); }
+.status { flex: 1 1 240px; font-size: 12px; min-height: 18px; }
+
+/* 波形 */
+.screen { background: #0d1410; }
+.screen svg { display: block; touch-action: pan-y; cursor: grab; user-select: none; }
+.screen svg.measuring { cursor: crosshair; }
+.grid { stroke: #2c4436; stroke-width: 1; }
+.axis { fill: #a9c4b4; font-size: 11px; font-variant-numeric: tabular-nums; }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.ghost { fill: none; stroke: #9db8d4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.mark { fill: #ff8a5c; opacity: 0.38; }
+.cursor line { stroke: #fff; stroke-width: 1.5; }
+.cursor text { fill: #fff; font-weight: 700; font-size: 12px; }
+.seg { cursor: pointer; }
+.seg text { font-size: 11px; fill: #10202c; font-weight: 700; pointer-events: none; }
+.seg .tint { opacity: 0.13; }
+.seg.on .tint { opacity: 0.34; }
+.seg.on .band { stroke: #fff; stroke-width: 2; }
+.k-sync { --k: #8ecae6; } .k-head { --k: #cdb4f0; } .k-id { --k: #f4b8d0; } .k-data { --k: #f6d365; } .k-check { --k: #9be3a5; }
+.k-ctrl { --k: #cdb4f0; } .k-ack { --k: #7fe0d2; } .k-end { --k: #c3ccd5; } .k-idle { --k: #c3ccd5; } .k-error { --k: #ff9b85; }
+.seg rect { fill: var(--k); }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 4px 10px; color: #fff; font-size: 12px; background: #0d1410; }
+.legend i { display: inline-block; width: 18px; height: 3px; margin-right: 5px; vertical-align: middle; }
+.legend .dash { background: repeating-linear-gradient(90deg, #9db8d4 0 5px, transparent 5px 8px); }
+.segments { display: flex; flex-wrap: wrap; gap: 4px; padding: 7px 8px; max-height: 116px; overflow-y: auto; }
+.segments button { min-height: 26px; padding: 1px 8px; font-size: 12px; border-color: transparent; border-left: 6px solid var(--k); color: var(--ink); }
+.segments button[aria-pressed='true'] { background: var(--k); color: var(--ink); }
+.detail { background: var(--card); margin: 0 8px 8px; border-radius: 8px; padding: 8px 12px; }
+.detail ol { margin: 4px 0 0; padding-left: 1.7em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* 結果 */
+.result { display: grid; gap: 6px; }
+.result output { font: 700 24px ui-monospace, Consolas, 'BIZ UDGothic', monospace; background: #c9d8b6; color: #18210f; padding: 6px 14px; border-radius: 6px; text-align: right; }
+.result output.bad { background: #f3c4b6; color: #5c1206; }
+.result dl > div { display: grid; grid-template-columns: 7em 1fr; gap: 6px; padding: 3px 0; border-top: 1px solid var(--line); }
+.result dd { overflow-wrap: anywhere; }
+dt { font-weight: 700; }
+.pass { color: #14693f; font-weight: 700; }
+.faults { display: grid; gap: 8px; }
+.faults .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.faults .chips button { white-space: normal; text-align: left; padding: 3px 8px; }
+button.live[aria-pressed='true'] { background: var(--live); border-color: var(--live); color: #fff; }
+.fault { background: var(--warn); border: 1px solid var(--warn-line); border-radius: 8px; padding: 6px 10px; display: grid; gap: 5px; justify-items: start; }
+
+/* 一覧と準拠チェック */
+.list, .checks { margin-top: 8px; display: grid; gap: 6px; }
+.scroller { overflow-x: auto; max-height: 330px; overflow-y: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { position: sticky; top: 0; background: var(--card); white-space: nowrap; font-size: 12px; color: var(--soft); }
+.list td { white-space: nowrap; }
+tr.on { background: var(--tint); }
+.list td button { min-height: 24px; padding: 0 9px; }
+.checks ul, .list ul { margin: 0; padding: 0; list-style: none; }
+.checks h3 { margin: 6px 0 3px; }
+.checks h3 small { font-weight: 400; color: var(--soft); margin-left: 6px; }
+.checks li { border-top: 1px solid var(--line); }
+.checks li > button { display: grid; grid-template-columns: 6.6em minmax(0, 1fr) minmax(0, 13em); gap: 8px; width: 100%; text-align: left; border: 0; border-radius: 0; white-space: normal; background: transparent; padding: 5px 4px; align-items: start; }
+.checks li > button:hover { background: var(--tint); }
+.checks li.open { background: var(--tint); }
+.checks .value { color: var(--soft); font-variant-numeric: tabular-nums; }
+.v-適合 { color: #14693f; } .v-不適合 { color: var(--bad); } .v-判定不可 { color: var(--soft); }
+.ground { padding: 4px 10px 10px; display: grid; gap: 8px; }
+.ground dl > div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 8px; padding: 2px 0; }
+.ground a { display: block; color: #1c4f8f; overflow-wrap: anywhere; }
+
+/* レッスンとクイズ */
+.learn { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 10px; align-items: start; container-type: normal; }
+.learn.single { grid-template-columns: minmax(0, 1fr); }
+.learn nav { display: grid; gap: 5px; }
+.learn nav > div { display: grid; gap: 5px; }
+.learn nav button { text-align: left; white-space: normal; }
+.learn article { display: grid; gap: 12px; padding: 14px 18px; font-size: 14px; line-height: 1.75; }
+.learn article > section { display: grid; gap: 6px; justify-items: start; max-width: 50em; }
+.learn article h2 { font-size: 18px; }
+.learn article h3 { font-size: 15px; }
+.learn h4 { margin: 4px 0 0; }
+.learn ul { margin: 0; padding-left: 1.4em; }
+.learn .tests { background: var(--tint); border-radius: 8px; padding: 10px 14px; }
+.next { display: flex; gap: 12px; align-items: center; }
+.goal { font-weight: 700; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices button { white-space: normal; min-height: 38px; }
+.compare th:first-child { white-space: nowrap; }
+.compare td { min-width: 11em; }
+.terms > div { display: grid; grid-template-columns: 14em minmax(0, 1fr); gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); }
+.terms small { display: block; font-weight: 400; color: var(--soft); }
+
+/* 使い方 */
+.help { border: 0; border-radius: 12px; padding: 0; width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 32px); color: inherit; background: var(--card); }
+.help::backdrop { background: rgb(18 28 42 / 0.55); }
+.help > div { padding: 0 18px 18px; display: grid; gap: 8px; }
+.help header { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card); padding: 12px 0 8px; }
+.help header h2 { font-size: 18px; }
+.help h3 { font-size: 14px; margin: 8px 0 0; }
+.help dl { display: grid; gap: 5px; }
+.help dl > div { display: grid; grid-template-columns: 11em 1fr; gap: 10px; }
+
+/* スマホ: 見本、波形、受信結果、異常、入力、一覧、準拠チェックの順に並べる */
+@media (max-width: 760px) {
+  .app > aside, .app > main:not(.learn, .panel), .work, .stage, .tools { display: contents; }
+  .app > * { order: 9; }
+  .top, .notice { order: 0; }
+  .samples { order: 1; } .lead { order: 2; } .bench { order: 3; } .result { order: 4; } .faults { order: 5; }
+  .form { order: 6; } .list { order: 7; } .checks { order: 8; }
+  .samples, .bench, .result, .faults, .form { margin-bottom: 8px; }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  h1 { flex-basis: 100%; }
+  .top { position: static; }
+  .top .end { margin-left: 0; }
+  .samples { display: flex; overflow-x: auto; }
+  .samples h2 { display: none; }
+  .samples button { flex: none; white-space: nowrap; }
+  .learn { grid-template-columns: minmax(0, 1fr); }
+  .learn article { padding: 12px; }
+  .checks li > button { grid-template-columns: 6.6em minmax(0, 1fr); }
+  .checks .value { grid-column: 2; }
+  .terms > div, .help dl > div { grid-template-columns: 1fr; gap: 0; }
+  .segments { max-height: 128px; }
+}
+@media (pointer: coarse) {
+  button, .file, select, input[type='text'], input[type='search'], .bar button, .bar select, .segments button { min-height: 40px; }
+  .list td button { min-height: 36px; min-width: 40px; }
+  input[type='checkbox'] { width: 20px; height: 20px; }
+}

@@ -1,0 +1,227 @@
+import { readFileSync } from 'node:fs';
+import { expect, test as base, type Page } from '@playwright/test';
+
+/** できあがった方式。src/protocols/index.ts と合わせる */
+const READY = ['sent'];
+const NAMES: Record<string, string> = { sent: 'SENT', lin: 'LIN', can: 'CAN', canfd: 'CAN FD' };
+const json = (path: string) => JSON.parse(readFileSync(`src/data/${path}`, 'utf8'));
+interface Quiz { id: string; title: string; choices: string[]; answer: string; hints: string[]; explain: string }
+
+// すべてのテストで、コンソールエラーと横はみ出しが無いことも確かめる
+const test = base.extend({
+  page: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await use(page);
+    await fits(page);
+    expect(errors).toEqual([]);
+  },
+});
+const fits = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), '横はみ出し').toBeLessThanOrEqual(0);
+const open = (page: Page, place: string) => page.goto(`./#${place}`);
+
+for (const id of ['sent', 'lin', 'can', 'canfd']) {
+  if (READY.includes(id)) continue;
+  test(`${NAMES[id]}は準備中と出る`, async ({ page }) => {
+    await open(page, `${id}/lab`);
+    await expect(page.getByRole('heading', { name: `${NAMES[id]}は準備中です` })).toBeVisible();
+  });
+}
+
+for (const id of READY) {
+  test.describe(NAMES[id], () => {
+    test('見本を順に選ぶと、正常に受信できる', async ({ page }) => {
+      await open(page, `${id}/lab`);
+      const samples = page.locator('.samples button');
+      for (let i = 0; i < (await samples.count()); i++) {
+        await samples.nth(i).click();
+        await expect(page.getByTestId('verdict')).toHaveText('OK');
+        await fits(page);
+      }
+    });
+
+    test('異常を1つずつ起こすと、正常時の波形と重なり、理由が順に開く', async ({ page }) => {
+      await open(page, `${id}/lab`);
+      const faults = page.getByRole('region', { name: '異常を起こす' });
+      const buttons = faults.locator('.chips button');
+      const count = await buttons.count();
+      expect(count).toBeGreaterThanOrEqual(5);
+      for (let i = 0; i < count; i++) {
+        await buttons.nth(i).click();
+        await expect(buttons.nth(i)).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.locator('.ghost').first()).toBeAttached();
+        await fits(page);
+      }
+      await faults.getByRole('button', { name: '理由を見る' }).click();
+      await expect(faults.getByText('なぜエラーか')).toBeVisible();
+      await faults.getByRole('button', { name: '調べ方を見る' }).click();
+      await expect(faults.getByText('調べ方:')).toBeVisible();
+      await buttons.nth(count - 1).click();
+      await expect(page.locator('.ghost')).toHaveCount(0);
+    });
+
+    test('区間を選ぶと、意味と計算の過程が出る', async ({ page }) => {
+      await open(page, `${id}/lab`);
+      const chips = page.getByRole('group', { name: '区間' }).getByRole('button');
+      await chips.nth(1).click();
+      await expect(page.getByRole('region', { name: '選んだ区間' })).toContainText((await chips.nth(1).textContent())!);
+      const box = (await page.getByTestId('wave').boundingBox())!;
+      await page.getByTestId('wave').click({ position: { x: box.width / 2, y: 90 } });
+      await expect(page.getByRole('region', { name: '選んだ区間' })).toBeVisible();
+    });
+
+    test('拡大、移動、全体、時間の測定ができる', async ({ page }) => {
+      await open(page, `${id}/lab`);
+      const wave = page.getByTestId('wave');
+      const home = await wave.getAttribute('data-view');
+      await page.getByRole('button', { name: '拡大', exact: true }).click();
+      const zoomed = await wave.getAttribute('data-view');
+      expect(zoomed).not.toBe(home);
+      await page.getByRole('button', { name: '後ろへ' }).click();
+      expect(await wave.getAttribute('data-view')).not.toBe(zoomed);
+      await page.getByRole('button', { name: '全体', exact: true }).click();
+      expect(await wave.getAttribute('data-view')).toBe(home);
+      await page.getByRole('button', { name: '時間を測る' }).click();
+      const box = (await wave.boundingBox())!;
+      await wave.click({ position: { x: box.width * 0.3, y: 90 } });
+      await wave.click({ position: { x: box.width * 0.7, y: 90 } });
+      await expect(page.locator('.wave .status')).toContainText(/A〜Bの間: [\d.]+us = [\d.]+/);
+    });
+
+    test('連続送信で一覧が出て、異常のフレームだけがエラーになる', async ({ page }) => {
+      await open(page, `${id}/lab`);
+      await page.getByRole('button', { name: '連続送信', exact: true }).click();
+      const list = page.getByRole('region', { name: 'フレームの一覧' });
+      await expect(list.getByText('○ OK').first()).toBeVisible();
+      await expect(list.getByText('× エラー')).toHaveCount(0);
+      await page.locator('.faults .chips button').filter({ hasText: /CRC|チェックサム/ }).first().click();
+      await expect(list.getByText('× エラー').first()).toBeVisible();
+      await list.getByRole('button', { name: '1番目のフレームを見る', exact: true }).click();
+      await expect(page.getByTestId('frame-number')).toHaveText(/^1 \//);
+      await expect(page.getByTestId('verdict')).toHaveText('OK');
+      await page.getByRole('button', { name: '次のフレーム' }).click();
+      await expect(page.getByTestId('frame-number')).toHaveText(/^2 \//);
+    });
+
+    test('準拠チェック: 根拠が出て波形が強調され、未確認は判定不可になる', async ({ page }) => {
+      await open(page, `${id}/lab`);
+      const list = json(`requirements/${id}.json`) as { id: string; status: string }[];
+      for (const r of list.filter((x) => x.status === 'none')) await expect(page.locator(`[data-req="${r.id}"]`)).toHaveAttribute('data-verdict', '判定不可');
+      // 判定不可の行には、必ず理由が出る
+      for (const text of await page.locator('.checks [data-verdict="判定不可"] .value').allTextContents()) expect(text.length).toBeGreaterThan(3);
+      await expect(page.locator('.checks [data-verdict="不適合"]')).toHaveCount(0);
+      const row = page.locator('.checks [data-verdict="適合"]').first();
+      const req = await row.getAttribute('data-req');
+      await row.getByRole('button').click();
+      await expect(page.getByTestId('mark')).toBeAttached();
+      const same = page.locator(`[data-req="${req}"]`);
+      await expect(same.getByText('確認状態')).toBeVisible();
+      // 「原本確認済み」は、日付と一緒に残る
+      await same.getByRole('checkbox').check();
+      await expect(same).toContainText(/原本確認済み\(\d{4}-\d{2}-\d{2}\)/);
+      await page.reload();
+      await page.locator(`[data-req="${req}"]`).getByRole('button').click();
+      await expect(page.locator(`[data-req="${req}"]`).getByRole('checkbox')).toBeChecked();
+    });
+
+    test('レッスンを最後まで読め、進み具合が残る', async ({ page }) => {
+      await open(page, `${id}/lesson`);
+      const lessons = json(`lessons/${id}.json`) as { title: string }[];
+      for (const [i, l] of lessons.entries()) {
+        await expect(page.getByRole('heading', { level: 2, name: l.title })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'テストの視点' })).toBeVisible();
+        await fits(page);
+        await page.getByRole('button', { name: i < lessons.length - 1 ? '読み終えて次へ' : '読み終えた', exact: true }).click();
+      }
+      await page.reload();
+      await expect(page.getByText(`読み終えた数 ${lessons.length} / ${lessons.length}`)).toBeVisible();
+      await page.getByRole('navigation').getByRole('button').first().click();
+      await page.getByRole('button', { name: /^試す/ }).first().click();
+      await expect(page.getByTestId('verdict')).toBeVisible();
+    });
+
+    test('クイズ: 不正解、ヒント、正解、進み具合の保存', async ({ page }) => {
+      await open(page, `${id}/quiz`);
+      const quizzes = json(`quizzes/${id}.json`) as Quiz[];
+      const answers = page.getByRole('group', { name: '答え' });
+      for (const [i, q] of quizzes.entries()) {
+        await expect(page.getByRole('heading', { level: 2, name: q.title })).toBeVisible();
+        await answers.getByRole('button', { name: q.choices.find((c) => c !== q.answer)!, exact: true }).click();
+        await expect(page.getByRole('alert')).toContainText('ちがいます');
+        for (const h of q.hints) {
+          await page.getByRole('button', { name: 'ヒントを見る' }).click();
+          await expect(page.getByText(h)).toBeVisible();
+        }
+        await answers.getByRole('button', { name: q.answer, exact: true }).click();
+        await expect(page.getByRole('alert')).toContainText('正解です');
+        await expect(page.getByText(q.explain)).toBeVisible();
+        await fits(page);
+        if (i < quizzes.length - 1) await page.getByRole('button', { name: '次の問題へ' }).click();
+      }
+      await page.reload();
+      await expect(page.getByText(`正解 ${quizzes.length} / ${quizzes.length}`)).toBeVisible();
+    });
+  });
+}
+
+test('不正な入力は説明が出て、直前の正しい波形が残り、再読み込みしても壊れない', async ({ page }) => {
+  await open(page, 'sent/lab');
+  const data = page.getByLabel('データ(ニブル、0〜15)');
+  await data.fill('7 8');
+  await expect(page.getByRole('region', { name: '受信結果' })).toContainText('7、8');
+  for (const bad of ['', '16', '1 2 3 4 5 6 7', 'abc', '-1', '1.5']) {
+    await data.fill(bad);
+    await expect(data).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByRole('region', { name: '受信結果' })).toContainText('7、8');
+  }
+  // 全角の数字も読める
+  await data.fill('３　４');
+  await expect(page.getByRole('region', { name: '受信結果' })).toContainText('3、4');
+  await page.reload();
+  await expect(data).toHaveValue('3 4');
+});
+
+test('記録の書き出しと読み込み。壊れたファイルでは、いまの記録が変わらない', async ({ page }) => {
+  await open(page, 'sent/lab');
+  await page.getByLabel('データ(ニブル、0〜15)').fill('9 9 9');
+  await page.getByRole('button', { name: 'メニュー' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '記録をファイルに保存' }).click()]);
+  const file = await download.path();
+  await page.getByLabel('データ(ニブル、0〜15)').fill('1');
+  await page.getByLabel('記録のファイルを開く').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+  await expect(page.getByRole('alert')).toContainText('読み込めません');
+  await expect(page.getByLabel('データ(ニブル、0〜15)')).toHaveValue('1');
+  await page.getByLabel('記録のファイルを開く').setInputFiles({ name: 'y.json', mimeType: 'application/json', buffer: readFileSync(file) });
+  await expect(page.getByLabel('データ(ニブル、0〜15)')).toHaveValue('9 9 9');
+});
+
+test('比較表と用語集を見られ、用語を探せる', async ({ page }) => {
+  await open(page, 'sent/reference');
+  await expect(page.getByRole('region', { name: '4方式の比較' }).getByRole('row')).toHaveCount(json('comparison.json').length + 1);
+  const terms = page.getByRole('region', { name: '用語集' });
+  await terms.getByRole('searchbox').fill('nibble');
+  await expect(terms.locator('dt').filter({ hasText: /^ニブル/ })).toBeVisible();
+  await terms.getByRole('searchbox').fill('該当なしの言葉');
+  await expect(terms.getByText('見つかりませんでした')).toBeVisible();
+});
+
+test('使い方を開いて閉じられる', async ({ page }) => {
+  await open(page, 'sent/lab');
+  await page.getByRole('button', { name: '使い方' }).click();
+  await expect(page.getByRole('dialog')).toContainText('判定不可');
+  await page.getByRole('dialog').getByRole('button', { name: '閉じる' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('PC幅では波形の右に受信結果が並び、スマホ幅では波形、受信結果、異常、入力、準拠チェックの順に並ぶ', async ({ page }, info) => {
+  await open(page, 'sent/lab');
+  if (info.project.name === 'pc') {
+    const [bench, result] = await page.evaluate(() => ['.bench', '.result'].map((s) => document.querySelector(s)!.getBoundingClientRect().toJSON()));
+    expect(result.left).toBeGreaterThanOrEqual(bench.right);
+    expect(Math.abs(result.top - bench.top)).toBeLessThan(4);
+    return;
+  }
+  const tops = await page.evaluate(() => ['.samples', '.bench', '.result', '.faults', '.form', '.checks'].map((s) => document.querySelector(s)!.getBoundingClientRect().top));
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+});
