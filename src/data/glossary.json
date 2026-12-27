@@ -142,5 +142,65 @@
     "en": "ビットレート",
     "text": "1秒に送るビットの数。19.2kbit/sなら、1bitは約52usです。",
     "where": "LIN、CAN、CAN FD"
+  },
+  {
+    "term": "差動電圧",
+    "en": "Differential voltage",
+    "text": "CANHとCANLの電圧の差。0.9V以上ならドミナント、0.5V以下ならリセッシブと判定します。",
+    "where": "CAN、CAN FD"
+  },
+  {
+    "term": "アービトレーション",
+    "en": "Arbitration",
+    "text": "同時に送ったノードの間で、IDの小さいほうを残す仕組み。フレームは壊れません。",
+    "where": "CAN、CAN FD"
+  },
+  {
+    "term": "スタッフビット",
+    "en": "Stuff bit",
+    "text": "同じ値が5bit続いたときに、送信側が入れる反対の値。受信側は取り除いて読みます。",
+    "where": "CAN、CAN FD"
+  },
+  {
+    "term": "DLC",
+    "en": "Data Length Code",
+    "text": "データの長さを表す4bit。",
+    "where": "CAN、CAN FD"
+  },
+  {
+    "term": "ACK",
+    "en": "Acknowledge",
+    "text": "正しく受信したノードが、送信側に「届いた」と知らせる1bitの0。",
+    "where": "CAN、CAN FD"
+  },
+  {
+    "term": "エラーフラグ",
+    "en": "Error flag",
+    "text": "誤りを見つけたノードが出す、同じ値の6bit。アクティブは0、パッシブは1です。",
+    "where": "CAN、CAN FD"
+  },
+  {
+    "term": "TEC / REC",
+    "en": "Transmit / Receive Error Counter",
+    "text": "ノードの中で、送信と受信の誤りを数える値。",
+    "where": "CAN、CAN FD"
+  },
+  {
+    "term": "エラーパッシブ",
+    "en": "Error passive",
+    "text": "TECかRECが128以上の状態。ほかの通信を壊さないように、エラーフラグを1で出します。",
+    "where": "CAN、CAN FD"
+  },
+  {
+    "term": "バスオフ",
+    "en": "Bus off",
+    "text": "TECが256以上になり、線から切り離された状態。",
+    "where": "CAN、CAN FD"
+  },
+  {
+    "term": "サンプル点",
+    "en": "Sample point",
+    "text": "1bitの中で、値を読む位置。始まりからの割合で表します。",
+    "where": "CAN、CAN FD"
   }
 ]

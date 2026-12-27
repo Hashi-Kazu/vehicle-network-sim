@@ -62,7 +62,19 @@ export interface Reception<F extends RxFrame = RxFrame> {
 export interface Transmission {
   signal: Signal;
   /** フレームごとの区間 */
-  frames: { start: number; end: number; label: string; segments: Segment[]; faulty: boolean }[];
+  frames: {
+    start: number;
+    end: number;
+    label: string;
+    segments: Segment[];
+    faulty: boolean;
+    /** スタッフビットの場所 */
+    stuff?: [number, number][];
+    /** ノードの中の値。波形からは直接見えないので、受信側の判定とは分けて見せる */
+    nodes?: { label: string; text: string }[];
+    /** 2台が同時に送ったときの、ビットごとの記録 */
+    table?: { title: string; note: string; head: string[]; rows: string[][] };
+  }[];
 }
 
 export type Value = number | string | boolean | number[];

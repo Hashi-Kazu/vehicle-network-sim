@@ -109,7 +109,7 @@ export default function App() {
       )}
 
       {view === 'reference' ? <Reference /> : !protocol ? (
-        <main className="panel soon"><h2>{NAMES[id]}は準備中です</h2><p>できあがった方式から順に公開しています。いまは、SENTとLINを使えます。</p></main>
+        <main className="panel soon"><h2>{NAMES[id]}は準備中です</h2><p>できあがった方式から順に公開しています。いまは、SENT、LIN、CANを使えます。</p></main>
       ) : view === 'lesson' ? (
         <Lessons
           key={id}

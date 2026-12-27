@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test as base, type Page } from '@playwright/test';
 
 /** できあがった方式。src/protocols/index.ts と合わせる */
-const READY = ['sent', 'lin'];
+const READY = ['sent', 'lin', 'can'];
 const NAMES: Record<string, string> = { sent: 'SENT', lin: 'LIN', can: 'CAN', canfd: 'CAN FD' };
 const json = (path: string) => JSON.parse(readFileSync(`src/data/${path}`, 'utf8'));
 interface Quiz { id: string; title: string; choices: string[]; answer: string; hints: string[]; explain: string }
@@ -167,6 +167,20 @@ for (const id of READY) {
     });
   });
 }
+
+test('CAN: 2台同時送信の勝敗が表に出て、誤りが続くとバスオフになる', async ({ page }) => {
+  await open(page, 'can/lab');
+  await page.getByTestId('sample-arb').click();
+  await expect(page.getByRole('region', { name: '順番争い' })).toContainText('Aが負け');
+  await page.getByTestId('sample-basic').click();
+  await page.getByRole('button', { name: 'ビット誤り' }).click();
+  await page.getByRole('button', { name: '連続送信', exact: true }).click();
+  await page.getByLabel('フレームの数').selectOption('40');
+  await page.getByLabel('異常を続ける').check();
+  const list = page.getByRole('region', { name: 'フレームの一覧' });
+  await expect(list).toContainText('エラーパッシブ');
+  await expect(list.getByText('バスオフになった').first()).toBeAttached();
+});
 
 test('不正な入力は説明が出て、直前の正しい波形が残り、再読み込みしても壊れない', async ({ page }) => {
   await open(page, 'sent/lab');

@@ -91,6 +91,7 @@ export function Lab({ protocol, config, onConfig, start, originals, onOriginal }
     setPicked(null);
   }, [index, fault, sequence]);
 
+  const nodes = tx.frames[0].nodes?.map((n) => n.label) ?? [];
   const trends = got.frames[0]?.trend.map((t) => t.label) ?? [];
 
   return (
@@ -154,15 +155,29 @@ export function Lab({ protocol, config, onConfig, start, originals, onOriginal }
                 selected={selected}
                 highlight={highlight && highlight.end > highlight.start ? [highlight.start, highlight.end] : null}
                 onSelect={setSelected}
+                stuff={shown.stuff}
               />
             </div>
+
+            {shown.table && (
+              <section className="panel contest" aria-label="順番争い">
+                <h2>{shown.table.title}</h2>
+                <p>{shown.table.note}</p>
+                <div className="scroller">
+                  <table>
+                    <thead><tr>{shown.table.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                    <tbody>{shown.table.rows.map((r, i) => <tr key={i} className={r[r.length - 1] === '続ける' ? '' : 'on'}>{r.map((v, k) => <td key={k}>{v}</td>)}</tr>)}</tbody>
+                  </table>
+                </div>
+              </section>
+            )}
 
             {sequence && (
               <section className="panel list" aria-label="フレームの一覧">
                 <h2>フレームの一覧</h2>
                 <div className="scroller">
                   <table>
-                    <thead><tr><th>番号</th><th>受信</th><th>内容</th>{trends.map((t) => <th key={t}>{t}</th>)}</tr></thead>
+                    <thead><tr><th>番号</th><th>受信</th><th>内容</th>{trends.map((t) => <th key={t}>{t}</th>)}{nodes.map((t) => <th key={t} className="inner">{t}</th>)}</tr></thead>
                     <tbody>
                       {tx.frames.map((f, i) => {
                         const r = got.frames[match(f)];
@@ -174,6 +189,7 @@ export function Lab({ protocol, config, onConfig, start, originals, onOriginal }
                             <td className={good ? 'pass' : 'error'}>{good ? '○ OK' : '× エラー'}</td>
                             <td>{good ? r!.summary : (r?.issues[0] ?? lost[0])?.what ?? '受信できません'}</td>
                             {trends.map((t) => <td key={t}>{r?.trend.find((x) => x.label === t)?.text ?? '—'}</td>)}
+                            {f.nodes?.map((x) => <td key={x.label} className="inner">{x.text}</td>)}
                           </tr>
                         );
                       })}
@@ -200,6 +216,13 @@ export function Lab({ protocol, config, onConfig, start, originals, onOriginal }
               {received && <dl>{received.values.map((v) => <div key={v.label}><dt>{v.label}</dt><dd>{v.text}</dd></div>)}</dl>}
               {ok && <p className="muted">波形だけを読んで、受信側の設定に照らして判定しています。</p>}
             </section>
+            {shown.nodes && (
+              <section className="panel nodes" aria-label="ノードの中の状態">
+                <h2>ノードの中の状態</h2>
+                <p className="muted">このフレームの後の値です。波形からは直接見えません。</p>
+                <dl>{shown.nodes.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.text}</dd></div>)}</dl>
+              </section>
+            )}
             <section className="panel faults" aria-label="異常を起こす">
               <h2>異常を起こす</h2>
               <div className="chips">

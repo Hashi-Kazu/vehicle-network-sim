@@ -1,1 +1,593 @@
-[]
+[
+  {
+    "id": "CAN-01",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "通信の速さは最大1Mbit/s",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": 1000,
+    "unit": "kbit/s",
+    "sources": [
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "2章、5章",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "1章",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-02",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "ドミナントの差動電圧(CANH − CANL)は1.5～3V",
+    "side": "tx",
+    "min": 1.5,
+    "typ": 2,
+    "max": 3,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Driver Electrical Characteristics",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D13",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-03",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "ドミナントのCANHは2.75～4.5V",
+    "side": "tx",
+    "min": 2.75,
+    "typ": 3.5,
+    "max": 4.5,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Driver Electrical Characteristics",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D10",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "標準の3.5Vは代表値です。"
+  },
+  {
+    "id": "CAN-04",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "ドミナントのCANLは0.5～2.25V",
+    "side": "tx",
+    "min": 0.5,
+    "typ": 1.5,
+    "max": 2.25,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Driver Electrical Characteristics",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D11",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "標準の1.5Vは代表値です。"
+  },
+  {
+    "id": "CAN-05",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "リセッシブの差動電圧(出力)は-0.5～0.05V",
+    "side": "tx",
+    "min": -0.5,
+    "typ": 0,
+    "max": 0.05,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D12",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "TIのTCAN1042は-0.12～0.012Vで、この範囲に入ります。"
+  },
+  {
+    "id": "CAN-06",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "SOFからCRCの値まで、同じ値が5bit続いたら反対の値を1bit入れる",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 5章",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "3.1.1、4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-07",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "CRC15は、多項式0x4599、初期値0。スタッフビットを除いたSOFからデータまでを計算する",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "差",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.1",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "CiA CRC in CAN frames",
+        "where": "CRC-15",
+        "url": "https://www.can-cia.org/can-knowledge/cyclic-redundancy-check-crc-in-can-frames"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-08",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "CRCデリミタ、ACKデリミタ、EOF(7bit)はリセッシブ",
+    "side": "tx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.1",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "3.1.1、4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-09",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "フレームの間に、リセッシブを3bit以上あける",
+    "side": "tx",
+    "min": 3,
+    "typ": null,
+    "max": null,
+    "unit": "bit",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.5",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "TI SLOA101は、EOFと合わせた7bitの間隔として説明しています。"
+  },
+  {
+    "id": "CAN-10",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "エラーフラグが重なったドミナントは6～12bit",
+    "side": "tx",
+    "min": 6,
+    "typ": null,
+    "max": 12,
+    "unit": "bit",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.3",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-11",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "エラーフラグの後に、リセッシブ8bitのエラーデリミタを送る",
+    "side": "tx",
+    "min": 8,
+    "typ": null,
+    "max": null,
+    "unit": "bit",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.3",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "波形では、続く3bitの間隔と区別できません。8bit以上あることを確かめます。"
+  },
+  {
+    "id": "CAN-12",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "データは0～8byte",
+    "side": "tx",
+    "min": 0,
+    "typ": null,
+    "max": 8,
+    "unit": "byte",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.1",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "3.1.1",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-13",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "差動電圧0.9V以上をドミナントとして受信する",
+    "side": "rx",
+    "min": 0.9,
+    "typ": null,
+    "max": null,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Receiver Electrical Characteristics",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D18",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-14",
+    "standard": "ISO 11898-2",
+    "clause": "",
+    "text": "差動電圧0.5V以下をリセッシブとして受信する",
+    "side": "rx",
+    "min": null,
+    "typ": null,
+    "max": 0.5,
+    "unit": "V",
+    "sources": [
+      {
+        "title": "TI TCAN1042-Q1 データシート",
+        "where": "Receiver Electrical Characteristics",
+        "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf"
+      },
+      {
+        "title": "Microchip MCP2551 データシート",
+        "where": "DC Specifications D17",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-15",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "スタッフの対象で、同じ値が6bit続いたらスタッフエラーとする",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 6.1",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-16",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "CRCが合わないフレームを使わない",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "差",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 6.1",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-17",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "正しく受信したノードは、ACKスロットでドミナントを返す",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 3.1.1、6.1",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "3.1.1",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "0はドミナント、1はリセッシブです。"
+  },
+  {
+    "id": "CAN-18",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "RECが127を超えた後で受信に成功したら、119～127に戻す",
+    "side": "rx",
+    "min": 119,
+    "typ": null,
+    "max": 127,
+    "unit": "",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 7章 規則8",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "このアプリは119にします。ノードの中の値なので、波形では測れません。"
+  },
+  {
+    "id": "CAN-19",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "固定の区間の値が違ったらフォームエラーとする",
+    "side": "rx",
+    "min": 0,
+    "typ": 0,
+    "max": 0,
+    "unit": "誤り",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 6.1",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "TI SLOA101B Introduction to the CAN",
+        "where": "4.4",
+        "url": "https://www.ti.com/lit/pdf/sloa101"
+      }
+    ],
+    "status": "public",
+    "basis": "standard"
+  },
+  {
+    "id": "CAN-20",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "TECかRECが128以上になったノードは、エラーパッシブになる",
+    "side": "tx",
+    "min": 128,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 7章 規則9",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "Microchip MCP2517FD データシート",
+        "where": "CiTREC(TEC > 127)",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2517FD-External-CAN-FD-Controller-with-SPI-Interface-20005688B.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "ノードの中の値なので、波形では測れません。フレームの一覧で確かめます。"
+  },
+  {
+    "id": "CAN-21",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "TECが256以上になったノードは、バスオフになる",
+    "side": "tx",
+    "min": 256,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 7章 規則10",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      },
+      {
+        "title": "Microchip MCP2517FD データシート",
+        "where": "CiTREC(TEC > 255)",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2517FD-External-CAN-FD-Controller-with-SPI-Interface-20005688B.pdf"
+      }
+    ],
+    "status": "public",
+    "basis": "standard",
+    "note": "ノードの中の値なので、波形では測れません。フレームの一覧で確かめます。"
+  },
+  {
+    "id": "CAN-22",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "バスオフのノードは、リセッシブ11bitの並びを128回見たら復帰してよい",
+    "side": "tx",
+    "min": 128,
+    "typ": null,
+    "max": null,
+    "unit": "回",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 7章 規則12",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "Bosch M_CANのマニュアルは「129回待つ」と書いています。自動で復帰するかどうかは製品ごとに決めます。"
+  },
+  {
+    "id": "CAN-23",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "送信の誤りでTECを8増やし、成功で1減らす。受信の誤りでRECを1か8増やし、成功で1減らす",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [
+      {
+        "title": "Bosch CAN Specification 2.0",
+        "where": "Part A 7章 規則1～8",
+        "url": "http://esd.cs.ucr.edu/webres/can20.pdf"
+      }
+    ],
+    "status": "single",
+    "basis": "standard",
+    "note": "ノードの中の値なので、波形では測れません。フレームの一覧で確かめます。"
+  },
+  {
+    "id": "CAN-24",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "IDの割り付け、ビットレート、サンプル点、送信の間隔",
+    "side": "tx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [],
+    "status": "none",
+    "basis": "product",
+    "note": "車両や製品ごとの取り決めです。このアプリでは設定欄で選びます。"
+  },
+  {
+    "id": "CAN-25",
+    "standard": "ISO 11898-1:2015",
+    "clause": "",
+    "text": "リセッシブからドミナントへの変化のたびに、ビットの始まりを合わせ直す",
+    "side": "rx",
+    "min": null,
+    "typ": null,
+    "max": null,
+    "unit": "",
+    "sources": [],
+    "status": "none",
+    "basis": "simplified",
+    "note": "実物では、1回に合わせ直せる幅に上限があります。このアプリはずれを全部合わせます。"
+  }
+]
