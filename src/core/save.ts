@@ -1,6 +1,7 @@
 // 保存と読み込み。キー名と形式は、利用者のデータを失わないように変えないこと
 import { PROTOCOLS } from '../protocols';
 import { CAN_BENCH } from '../practice/can';
+import { CANFD_BENCH } from '../practice/canfd';
 import { LIN_BENCH } from '../practice/lin';
 import { practiceOf, type Practice } from '../practice/record';
 import { SENT_BENCH } from '../practice/sent';
@@ -22,6 +23,7 @@ export interface Saved {
   practice?: Practice;
   practiceCan?: Practice;
   practiceLin?: Practice;
+  practiceCanfd?: Practice;
 }
 export const EMPTY: Saved = { configs: {}, lessons: [], quizzes: [], originals: {} };
 
@@ -65,9 +67,10 @@ export function parse(text: string): Saved | null {
     const originals: Saved['originals'] = {};
     for (const [id, date] of Object.entries(data.originals ?? {})) if (known.has(id) && typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) originals[id] = date;
     const practice = practiceOf(data.practice, SENT_BENCH);
+    const practiceCanfd = practiceOf(data.practiceCanfd, CANFD_BENCH);
     const practiceLin = practiceOf(data.practiceLin, LIN_BENCH);
     const practiceCan = practiceOf(data.practiceCan, CAN_BENCH);
-    return { configs, lessons: texts(data.lessons), quizzes: texts(data.quizzes), originals, ...(practice && { practice }), ...(practiceCan && { practiceCan }), ...(practiceLin && { practiceLin }) };
+    return { configs, lessons: texts(data.lessons), quizzes: texts(data.quizzes), originals, ...(practice && { practice }), ...(practiceCan && { practiceCan }), ...(practiceLin && { practiceLin }), ...(practiceCanfd && { practiceCanfd }) };
   } catch {
     return null;
   }

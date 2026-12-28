@@ -211,9 +211,39 @@ test('LIN: 応答なし、方式の違い、速さのずれのテストを作り
   await expect(page.getByRole('region', { name: 'テストの抜け' }).getByText('○', { exact: true })).not.toHaveCount(0);
 });
 
-test('まだ無い方式では、使えるテスト体験へ案内する', async ({ page }) => {
+test('CAN FD: 形の違うメッセージのテストを作り、不具合を見つける', async ({ page }) => {
   await page.goto('./#canfd/practice');
-  await expect(page.getByRole('heading', { name: 'CAN FDのテスト体験は準備中です' })).toBeVisible();
-  await button(page, 'LINのテスト体験を開く').click();
-  await expect(page.getByText('窓の位置を管理するボディECU')).toBeVisible();
+  await expect(page.getByText('前の車との距離を受け取る運転支援ECU')).toBeVisible();
+  await fits(page);
+  await step(page, '仕様を読む');
+  await expect(page.getByText('F3 データの長さ')).toBeVisible();
+  await step(page, 'テストを設計する');
+  await button(page, 'テストを足す').click();
+  await page.getByLabel('テストの名前').fill('32byteのメッセージ');
+  await button(page, '続けて送る信号を足す').click();
+  const row = page.getByRole('group', { name: '2行目', exact: true });
+  await row.getByLabel('フレームの種類').selectOption({ label: '32byteある' });
+  await row.getByLabel('値').fill('800');
+  await page.getByLabel('距離').fill('80');
+  await fits(page);
+  await step(page, '実行して判定する');
+  await execute(page, 1, '50.0m、正常', '合格');
+  await execute(page, 2, '50.0m、正常', '不合格');
+  await button(page, '2番目の周期の波形を見る').click();
+  await expect(page.getByTestId('wave')).toBeVisible();
+  await fits(page);
+  await step(page, '不具合を報告する');
+  await page.getByLabel('根拠の仕様').selectOption('F3');
+  await page.reload();
+  await step(page, '振り返る');
+  await button(page, '答え合わせをする').click();
+  await expect(page.getByRole('region', { name: '不具合の答え' })).toContainText('2件のうち、1件を見つけました');
+  await fits(page);
+});
+
+test('どの方式にも、テスト体験がある', async ({ page }) => {
+  for (const [id, text] of [['sent', '冷却水の温度'], ['lin', '窓の位置'], ['can', '車速'], ['canfd', '前の車との距離']]) {
+    await page.goto(`./#${id}/practice`);
+    await expect(page.getByRole('main').getByText(text).first()).toBeVisible();
+  }
 });

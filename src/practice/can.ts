@@ -58,7 +58,7 @@ const BUILDS: { id: string; name: string; bugs: BugId[] }[] = [
 
 const base: Config = { ...can.defaults, baud: 500 };
 /** だれも送っていない線 */
-const QUIET: Shot = { signal: { traces: [{ name: 'CANH', points: [[0, 2.5]] }, { name: 'CANL', points: [[0, 2.5]] }], end: 200 }, start: 0, end: 200, segments: [] };
+export const QUIET: Shot = { signal: { traces: [{ name: 'CANH', points: [[0, 2.5]] }, { name: 'CANL', points: [[0, 2.5]] }], end: 200 }, start: 0, end: 200, segments: [] };
 
 /** 100msごとに1つ送る。1つの周期の波形は、周期の始まりを0とする */
 function send(s: Stimulus): Shot[] {

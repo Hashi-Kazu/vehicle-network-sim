@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EMPTY, IDS, intact, load, parse, serialize, store, STORAGE_KEY, type ProtocolId, type Saved } from './core/save';
 import type { Config } from './core/types';
 import { CAN_BENCH } from './practice/can';
+import { CANFD_BENCH } from './practice/canfd';
 import { LIN_BENCH } from './practice/lin';
 import { SENT_BENCH } from './practice/sent';
 import { NAMES, PROTOCOLS } from './protocols';
@@ -20,6 +21,7 @@ const BENCHES = {
   sent: { bench: SENT_BENCH, slot: 'practice' },
   lin: { bench: LIN_BENCH, slot: 'practiceLin' },
   can: { bench: CAN_BENCH, slot: 'practiceCan' },
+  canfd: { bench: CANFD_BENCH, slot: 'practiceCanfd' },
 } as const;
 const NOTICE = '学習用ツールであり、規格への適合を証明するものではありません';
 
@@ -148,15 +150,7 @@ export default function App() {
       ) : !protocol ? (
         <main className="panel soon"><h2>{NAMES[id]}は準備中です</h2><p>できあがった方式から順に公開しています。</p></main>
       ) : view === 'practice' ? (
-        id !== 'canfd' ? (
-          <Practice key={`${id}-${start.key}`} bench={BENCHES[id].bench} value={saved[BENCHES[id].slot]} onChange={(p) => setSaved((s) => ({ ...s, [BENCHES[id].slot]: p }))} />
-        ) : (
-          <main className="panel soon">
-            <h2>{NAMES[id]}のテスト体験は準備中です</h2>
-            <p>いまは、SENT、LIN、CANのテスト体験を使えます。CAN FDの受信の考え方は、CANとほとんど同じです。</p>
-            <div className="choices">{(['sent', 'lin', 'can'] as const).map((x) => <button key={x} onClick={() => go(x, 'practice')}>{NAMES[x]}のテスト体験を開く</button>)}</div>
-          </main>
-        )
+        <Practice key={`${id}-${start.key}`} bench={BENCHES[id].bench} value={saved[BENCHES[id].slot]} onChange={(p) => setSaved((s) => ({ ...s, [BENCHES[id].slot]: p }))} />
       ) : view === 'lesson' ? (
         <Lessons
           key={id}
