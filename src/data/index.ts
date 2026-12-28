@@ -1,5 +1,6 @@
 import type { Config } from '../core/types';
 import type { ProtocolId } from '../core/save';
+import basics from './basics.json';
 import glossary from './glossary.json';
 import comparison from './comparison.json';
 import sentLessons from './lessons/sent.json';
@@ -37,6 +38,15 @@ export interface Quiz {
   proof: { label?: string; text?: string; code?: string };
 }
 
+/** 方式によらない基礎。widget は src/ui/Basics.tsx の、触って確かめる部品 */
+export interface Basic {
+  id: string;
+  title: string;
+  parts: { title: string; body: string[]; points?: string[]; widget?: 'wave' | 'bits' | 'drift' | 'parity' | 'line' | 'error' }[];
+  questions: { question: string; choices: string[]; answer: string; explain: string }[];
+}
+
+export const BASICS = basics as Basic[];
 export const LESSONS = { sent: sentLessons, lin: linLessons, can: canLessons, canfd: canfdLessons } as unknown as Record<ProtocolId, Lesson[]>;
 export const QUIZZES = { sent: sentQuizzes, lin: linQuizzes, can: canQuizzes, canfd: canfdQuizzes } as unknown as Record<ProtocolId, Quiz[]>;
 export const GLOSSARY = glossary as { term: string; en: string; text: string; where: string }[];

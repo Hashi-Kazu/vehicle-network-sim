@@ -186,6 +186,15 @@ tr.on { background: var(--tint); }
 .terms > div { display: grid; grid-template-columns: 14em minmax(0, 1fr); gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); }
 .terms small { display: block; font-weight: 400; color: var(--soft); }
 
+/* 基礎編 */
+.widget { width: 100%; display: grid; gap: 8px; justify-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.widget .bench { width: 100%; }
+.widget label { flex-wrap: wrap; }
+.bits { display: flex; gap: 4px; max-width: 100%; }
+.bits button { flex: 1 1 38px; min-width: 0; padding: 4px 3px; font: 700 16px ui-monospace, Consolas, monospace; }
+.bits small { display: block; font: 400 11px 'BIZ UDPGothic', sans-serif; color: var(--soft); }
+.question { display: grid; gap: 6px; padding: 8px 0; }
+
 /* テスト体験 */
 .practice article > section.wide, .practice .case { max-width: none; width: 100%; justify-items: stretch; }
 .practice article > section > button, .practice .case > button { justify-self: start; }
@@ -230,6 +239,7 @@ tr.on { background: var(--tint); }
   .app { grid-template-columns: minmax(0, 1fr); }
   h1 { flex-basis: 100%; }
   .top { position: static; }
+  .top .group > button { padding-inline: 7px; }
   .top .end { margin-left: 0; }
   .samples { display: flex; overflow-x: auto; }
   .samples h2 { display: none; }

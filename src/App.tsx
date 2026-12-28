@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { EMPTY, IDS, intact, load, parse, serialize, store, STORAGE_KEY, type ProtocolId, type Saved } from './core/save';
 import type { Config } from './core/types';
 import { NAMES, PROTOCOLS } from './protocols';
+import { Basics } from './ui/Basics';
 import { HelpDialog } from './ui/Help';
 import { Lab, type Start } from './ui/Lab';
 import { Lessons, Quizzes, Reference } from './ui/Learn';
 import { Practice } from './ui/Practice';
 
-type View = 'lab' | 'lesson' | 'quiz' | 'practice' | 'reference';
-const VIEWS: [View, string][] = [['lab', '実験'], ['lesson', 'レッスン'], ['quiz', 'クイズ'], ['practice', 'テスト体験'], ['reference', '比較・用語']];
+type View = 'basics' | 'lab' | 'lesson' | 'quiz' | 'practice' | 'reference';
+const VIEWS: [View, string][] = [['basics', '基礎'], ['lab', '実験'], ['lesson', 'レッスン'], ['quiz', 'クイズ'], ['practice', 'テスト体験'], ['reference', '比較・用語']];
+/** 方式によらない画面 */
+const common = (v: View) => v === 'basics' || v === 'reference';
 const NOTICE = '学習用ツールであり、規格への適合を証明するものではありません';
 
 /** 端末の時刻での日付 */
@@ -88,7 +91,7 @@ export default function App() {
       <header className="top">
         <h1>車載ネットワーク<span>学習シミュレーター</span></h1>
         <div className="group" role="group" aria-label="通信方式">
-          {IDS.map((x) => <button key={x} aria-pressed={x === id && view !== 'reference'} onClick={() => go(x, view === 'reference' ? 'lab' : view)}>{NAMES[x]}</button>)}
+          {IDS.map((x) => <button key={x} aria-pressed={x === id && !common(view)} onClick={() => go(x, common(view) ? 'lab' : view)}>{NAMES[x]}</button>)}
         </div>
         <div className="group" role="group" aria-label="画面">
           {VIEWS.map(([v, label]) => <button key={v} aria-pressed={v === view} onClick={() => go(id, v)}>{label}</button>)}
@@ -131,7 +134,9 @@ export default function App() {
         </p>
       )}
 
-      {view === 'reference' ? <Reference /> : !protocol ? (
+      {view === 'reference' ? <Reference /> : view === 'basics' ? (
+        <Basics done={saved.lessons} onDone={(x) => add('lessons', x)} onNext={() => { go('sent', 'lesson'); window.scrollTo({ top: 0 }); }} />
+      ) : !protocol ? (
         <main className="panel soon"><h2>{NAMES[id]}は準備中です</h2><p>できあがった方式から順に公開しています。</p></main>
       ) : view === 'practice' ? (
         id === 'sent' ? <Practice key={start.key} value={saved.practice} onChange={(practice) => setSaved((s) => ({ ...s, practice }))} /> : (
