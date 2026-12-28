@@ -153,7 +153,7 @@ export const CAN_BENCH: Bench = {
   ],
   silent: ['none'],
   states: { ok: '正常', fault: '途絶' },
-  quantity: '速度', unit: 'km/h', digits: 2, maxValue: 65535, tick: false, slot: '周期', moment: '最後の周期の終わり',
+  quantity: '速度', unit: 'km/h', digits: 2, maxValue: 65535, slot: '周期', moment: '最後の周期の終わり',
   scale: { name: 'bit', us: 2 },
   builds: BUILDS,
   first: { id: 1, title: '通常の速度を受け取る', rows: [{ kind: 'ok', count: 1, value: 6000 }], tick: 0, temp: 60, state: 'ok' },

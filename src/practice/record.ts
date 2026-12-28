@@ -14,14 +14,15 @@ export interface Practice {
   results: Record<string, Record<string, Result>>;
 }
 
-export const LIMITS = { cases: 30, rows: 6, count: 10, tick: 30 };
+export const LIMITS = { cases: 30, rows: 6, count: 10 };
 export const startOf = (b: Bench): Practice => ({ build: b.builds[0].id, cases: [b.first], results: {} });
 
 export const expected = (c: Case): Output | null => (c.temp === null ? null : { temp: c.temp, state: c.state });
 
 const int = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
-export const validTick = (v: number) => Math.abs(v) <= LIMITS.tick && Number.isInteger(v * 2);
+/** 時計のずれは0.5きざみ。選べない方式では0だけ */
+export const validTick = (v: number, b: Bench) => Math.abs(v) <= (b.drift?.limit ?? 0) && Number.isInteger(v * 2);
 export const validTemp = (v: number) => Number.isFinite(v) && Math.abs(v) <= 1000;
 
 function caseOf(raw: any, b: Bench): Case | null {
@@ -30,7 +31,7 @@ function caseOf(raw: any, b: Bench): Case | null {
     .filter((r: any) => r && b.kinds.some(([k]) => k === r.kind) && int(r.count, 1, LIMITS.count) && int(r.value, 0, b.maxValue))
     .slice(0, LIMITS.rows)
     .map((r: any) => ({ kind: r.kind, count: r.count, value: r.value }));
-  if (!rows.length || rows.length !== raw.rows.length || typeof raw.tick !== 'number' || !validTick(raw.tick)) return null;
+  if (!rows.length || rows.length !== raw.rows.length || typeof raw.tick !== 'number' || !validTick(raw.tick, b)) return null;
   return {
     id: raw.id, title: text(raw.title, 80), rows, tick: raw.tick,
     temp: typeof raw.temp === 'number' && validTemp(raw.temp) ? raw.temp : null,

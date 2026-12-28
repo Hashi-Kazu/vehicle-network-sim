@@ -10,7 +10,7 @@ export interface Row {
 /** テスト対象に与えるもの */
 export interface Stimulus {
   rows: Row[];
-  /** 1 tickのずれ(%)。SENTだけで使う */
+  /** 時計のずれ(%)。SENTは1 tick、LINは応答の速さ。保存の項目名でもあるので、名前を変えない */
   tick: number;
 }
 export type State = 'ok' | 'fault';
@@ -61,8 +61,8 @@ export interface Bench {
   unit: string;
   digits: number;
   maxValue: number;
-  /** tickのずれを選べるか */
-  tick: boolean;
+  /** 時計のずれを選べるとき、その名前と、選べる範囲(±%)、手順に書く言葉 */
+  drift?: { label: string; limit: number; phrase: string };
   /** 1回分の呼び名 */
   slot: string;
   /** 期待結果を読む時点 */

@@ -9,7 +9,7 @@ const show = (b: Bench, o: Output) => `${amount(b, o.temp)}、${b.states[o.state
 const silent = (b: Bench, r: Row) => b.silent.includes(r.kind);
 const kindOf = (b: Bench, r: Row) => b.kinds.find(([k]) => k === r.kind)!;
 const steps = (b: Bench, c: Case) => [
-  ...(c.tick ? [`1 tickを、公称値から${c.tick > 0 ? '+' : ''}${c.tick}%ずらす`] : []),
+  ...(c.tick ? [`${b.drift!.phrase}${c.tick > 0 ? '+' : ''}${c.tick}%ずらす`] : []),
   ...c.rows.map((r) => (silent(b, r) ? `${kindOf(b, r)[2]}を${r.count}回はさむ` : `${kindOf(b, r)[2]}(値${r.value})を${r.count}回送る`)),
 ];
 const title = (c: Case) => c.title.trim() || '名前なし';
@@ -171,7 +171,7 @@ function Design({ bench, p, current, onPick, onChange }: { bench: Bench; p: Reco
             </div>
           ))}
           <div className="choices"><button disabled={c.rows.length >= LIMITS.rows} onClick={() => edit({ rows: [...c.rows, { ...c.rows.at(-1)! }] })}>続けて送る信号を足す</button></div>
-          {bench.tick && <NumberBox label="tickのずれ" value={c.tick} valid={validTick} help={`−${LIMITS.tick}〜${LIMITS.tick}、0.5きざみ`} unit="%" onChange={(v) => edit({ tick: v })} />}
+          {bench.drift && <NumberBox label={bench.drift.label} value={c.tick} valid={(v) => validTick(v, bench)} help={`−${bench.drift.limit}〜${bench.drift.limit}、0.5きざみ`} unit="%" onChange={(v) => edit({ tick: v })} />}
           <h3>期待結果({bench.moment})</h3>
           <div className="row">
             <NumberBox label={bench.quantity} value={c.temp} valid={validTemp} help="数字で入力" unit={bench.unit} onChange={(v) => edit({ temp: v })} onEmpty={() => edit({ temp: null })} />

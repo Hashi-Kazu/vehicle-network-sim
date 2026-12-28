@@ -174,9 +174,46 @@ test('CAN: 送らない周期、カウンター、途絶のテストを作り、
   await expect(page.getByLabel('テストの名前')).toHaveValue('SENTのテスト');
 });
 
-test('まだ無い方式では、使えるテスト体験へ案内する', async ({ page }) => {
+test('LIN: 応答なし、方式の違い、速さのずれのテストを作り、不具合を見つける', async ({ page }) => {
   await page.goto('./#lin/practice');
-  await expect(page.getByRole('heading', { name: 'LINのテスト体験は準備中です' })).toBeVisible();
-  await button(page, 'CANのテスト体験を開く').click();
-  await expect(page.getByRole('heading', { name: '仕事の流れ' })).toBeVisible();
+  await expect(page.getByText('窓の位置を管理するボディECU')).toBeVisible();
+  await fits(page);
+  await step(page, '仕様を読む');
+  await expect(page.getByText('L5 通信異常にする条件')).toBeVisible();
+  await step(page, 'テストを設計する');
+  await button(page, 'テストを足す').click();
+  await page.getByLabel('テストの名前').fill('Classicの応答');
+  await button(page, '続けて送る信号を足す').click();
+  const row = page.getByRole('group', { name: '2行目', exact: true });
+  await row.getByLabel('フレームの種類').selectOption({ label: '応答なし' });
+  await expect(row.getByLabel('値')).toHaveCount(0);
+  await row.getByLabel('フレームの種類').selectOption({ label: 'Classicで計算' });
+  await row.getByLabel('値').fill('40');
+  const drift = page.getByLabel('応答の速さのずれ');
+  await drift.fill('2.5');
+  await expect(drift).toHaveAttribute('aria-invalid', 'true');
+  await drift.fill('-2');
+  await page.getByLabel('位置').fill('50');
+  await fits(page);
+  await step(page, '実行して判定する');
+  await execute(page, 1, '50.0%、正常', '合格');
+  await execute(page, 2, '20.0%、正常', '不合格');
+  await expect(page.getByText('応答の速さを、マスターから-2%ずらす')).toBeVisible();
+  await button(page, '2番目の周期の波形を見る').click();
+  await expect(page.getByTestId('wave')).toBeVisible();
+  await fits(page);
+  await step(page, '不具合を報告する');
+  await page.getByLabel('根拠の仕様').selectOption('L4');
+  await page.reload();
+  await step(page, '振り返る');
+  await button(page, '答え合わせをする').click();
+  await expect(page.getByRole('region', { name: '不具合の答え' })).toContainText('2件のうち、1件を見つけました');
+  await expect(page.getByRole('region', { name: 'テストの抜け' }).getByText('○', { exact: true })).not.toHaveCount(0);
+});
+
+test('まだ無い方式では、使えるテスト体験へ案内する', async ({ page }) => {
+  await page.goto('./#canfd/practice');
+  await expect(page.getByRole('heading', { name: 'CAN FDのテスト体験は準備中です' })).toBeVisible();
+  await button(page, 'LINのテスト体験を開く').click();
+  await expect(page.getByText('窓の位置を管理するボディECU')).toBeVisible();
 });
