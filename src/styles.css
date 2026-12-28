@@ -48,7 +48,7 @@ input[type='number'] { width: 76px; }
 .file:focus-within { outline: 3px solid #f59f00; }
 .notice { grid-column: 1 / -1; background: var(--warn); border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; }
 footer { grid-column: 1 / -1; margin-top: 14px; color: var(--soft); font-size: 12px; text-align: center; }
-.soon { display: grid; }
+.soon { display: grid; gap: 8px; }
 
 /* 入力 */
 aside { align-self: start; display: grid; gap: 8px; min-width: 0; }

@@ -1,26 +1,31 @@
 import { useEffect, useMemo, useState } from 'react';
-import text from '../data/practice.json';
-import { BUG_IDS, BUILDS, final, KINDS, kills, run, same, send, STATES, type BugId, type Log, type Output, type Row, type State } from '../practice/ecu';
-import { editCase, expected, LIMITS, nextId, removeCase, START, validTemp, validTick, type Case, type Practice as Record_, type Result } from '../practice/record';
+import { final, kills, run, same, type Bench, type Case, type Log, type Output, type Row, type Shot, type State, type Text } from '../practice/bench';
+import { editCase, expected, LIMITS, nextId, removeCase, startOf, validTemp, validTick, type Practice as Record_, type Result } from '../practice/record';
 import Wave from './Wave';
 
 const STEPS = ['仕事の流れ', '仕様を読む', 'テストを設計する', '実行して判定する', '不具合を報告する', '振り返る'];
-const show = (o: Output) => `${o.temp.toFixed(1)}℃、${STATES[o.state]}`;
-const kindName = (k: Row['kind']) => KINDS.find(([x]) => x === k)![1];
-const steps = (c: Case) => [...(c.tick ? [`1 tickを、公称値から${c.tick > 0 ? '+' : ''}${c.tick}%ずらす`] : []), ...c.rows.map((r) => `${kindName(r.kind)}のフレーム(値${r.value})を${r.count}回送る`)];
+const amount = (b: Bench, v: number) => `${v.toFixed(b.digits)}${b.unit}`;
+const show = (b: Bench, o: Output) => `${amount(b, o.temp)}、${b.states[o.state]}`;
+const silent = (b: Bench, r: Row) => b.silent.includes(r.kind);
+const kindOf = (b: Bench, r: Row) => b.kinds.find(([k]) => k === r.kind)!;
+const steps = (b: Bench, c: Case) => [
+  ...(c.tick ? [`1 tickを、公称値から${c.tick > 0 ? '+' : ''}${c.tick}%ずらす`] : []),
+  ...c.rows.map((r) => (silent(b, r) ? `${kindOf(b, r)[2]}を${r.count}回はさむ` : `${kindOf(b, r)[2]}(値${r.value})を${r.count}回送る`)),
+];
 const title = (c: Case) => c.title.trim() || '名前なし';
 const VERDICT = { pass: '合格', fail: '不合格' };
 
 interface Props {
+  bench: Bench;
   value: Record_ | undefined;
   onChange: (next: Record_) => void;
 }
 
-export function Practice({ value = START, onChange }: Props) {
+export function Practice({ bench, value = startOf(bench), onChange }: Props) {
   const p = value;
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState(p.cases[0]?.id ?? 0);
-  const build = BUILDS.find((b) => b.id === p.build)!;
+  const build = bench.builds.find((b) => b.id === p.build)!;
   const results = p.results[build.id] ?? {};
   const current = p.cases.find((c) => c.id === picked) ?? p.cases[0];
   const go = (i: number) => {
@@ -38,33 +43,33 @@ export function Practice({ value = START, onChange }: Props) {
         {STEPS.map((s, i) => <button key={s} aria-pressed={i === step} onClick={() => go(i)}>{i + 1}. {s}</button>)}
         <label className="target">テスト対象
           <select aria-label="テスト対象" value={build.id} onChange={(e) => onChange({ ...p, build: e.target.value })}>
-            {BUILDS.map((b) => <option key={b.id} value={b.id}>ECU {b.name}</option>)}
+            {bench.builds.map((b) => <option key={b.id} value={b.id}>ECU {b.name}</option>)}
           </select>
         </label>
         <p className="muted">テスト {p.cases.length}件、判定済み {p.cases.filter((c) => results[c.id]?.verdict).length}件</p>
       </nav>
       <article className="panel">
         <h2>{STEPS[step]}</h2>
-        {step === 0 && <Flow />}
-        {step === 1 && <><p>これが、テストの根拠になる仕様です。「正しい動き」は、すべてここから決めます。</p><Specs /></>}
-        {step > 1 && step < 5 && <details className="book"><summary>仕様を開く</summary><Specs /></details>}
-        {step === 2 && <Design p={p} current={current} onPick={setPicked} onChange={onChange} />}
+        {step === 0 && <Flow text={bench.text} />}
+        {step === 1 && <><p>これが、テストの根拠になる仕様です。「正しい動き」は、すべてここから決めます。</p><Specs text={bench.text} /></>}
+        {step > 1 && step < 5 && <details className="book"><summary>仕様を開く</summary><Specs text={bench.text} /></details>}
+        {step === 2 && <Design bench={bench} p={p} current={current} onPick={setPicked} onChange={onChange} />}
         {step === 3 && (
           <>
             <p>テストを選んで実行し、ECUの結果を期待結果と比べて、自分で合否を付けます。</p>
             <Picker p={p} current={current} onPick={setPicked} results={results} />
-            {current && <Execute key={`${build.id}-${current.id}`} c={current} bugs={build.bugs} result={results[current.id]} onResult={(r) => setResult(current.id, r)} onDesign={() => go(2)} />}
+            {current && <Execute bench={bench} key={`${build.id}-${current.id}`} c={current} bugs={build.bugs} result={results[current.id]} onResult={(r) => setResult(current.id, r)} onDesign={() => go(2)} />}
           </>
         )}
-        {step === 4 && <Reports cases={failed} bugs={build.bugs} name={build.name} results={results} onResult={setResult} />}
-        {step === 5 && <Review key={build.id} p={p} bugs={build.bugs} name={build.name} results={results} />}
+        {step === 4 && <Reports bench={bench} cases={failed} bugs={build.bugs} name={build.name} results={results} onResult={setResult} />}
+        {step === 5 && <Review bench={bench} key={build.id} p={p} bugs={build.bugs} name={build.name} results={results} />}
         {step < STEPS.length - 1 && <div className="next"><button className="primary" onClick={() => go(step + 1)}>次へ: {STEPS[step + 1]}</button></div>}
       </article>
     </main>
   );
 }
 
-function Flow() {
+function Flow({ text }: { text: Text }) {
   return (
     <>
       {text.intro.map((t) => <p key={t}>{t}</p>)}
@@ -74,14 +79,14 @@ function Flow() {
       </section>
       <section className="wide">
         <h3>使う道具とつなぎ方</h3>
-        <p>信号発生器 → SENTの信号線(途中をオシロスコープで見る) → ECU → モニター、の順につなぎます。この画面が、4つの役目を代わりに行います。</p>
+        <p>{text.wiring}</p>
         <ul className="benchmap">{text.bench.map((b) => <li key={b.name}><strong>{b.name}</strong>{b.text}</li>)}</ul>
       </section>
     </>
   );
 }
 
-const Specs = () => <dl className="specs">{text.specs.map((s) => <div key={s.id}><dt>{s.id} {s.title}</dt><dd>{s.text}</dd></div>)}</dl>;
+const Specs = ({ text }: { text: Text }) => <dl className="specs">{text.specs.map((s) => <div key={s.id}><dt>{s.id} {s.title}</dt><dd>{s.text}</dd></div>)}</dl>;
 
 function Picker({ p, current, onPick, results }: { p: Record_; current?: Case; onPick: (id: number) => void; results?: Record<string, Result> }) {
   if (!p.cases.length) return <p className="muted">テストがありません。「テストを設計する」で足してください。</p>;
@@ -125,11 +130,12 @@ function NumberBox({ label, value, valid, unit, help, onChange, onEmpty }: { lab
   );
 }
 
-function Design({ p, current, onPick, onChange }: { p: Record_; current?: Case; onPick: (id: number) => void; onChange: (p: Record_) => void }) {
+function Design({ bench, p, current, onPick, onChange }: { bench: Bench; p: Record_; current?: Case; onPick: (id: number) => void; onChange: (p: Record_) => void }) {
+  const { text } = bench;
   const [hints, setHints] = useState(0);
   const add = (from?: Case) => {
     const id = nextId(p);
-    onChange({ ...p, cases: [...p.cases, from ? { ...from, id, title: `${title(from)}の写し`.slice(0, 80) } : { id, title: '', rows: [{ kind: 'ok', count: 1, value: 650 }], tick: 0, temp: null, state: 'ok' }] });
+    onChange({ ...p, cases: [...p.cases, from ? { ...from, id, title: `${title(from)}の写し`.slice(0, 80) } : { id, title: '', rows: bench.first.rows, tick: 0, temp: null, state: 'ok' }] });
     onPick(id);
   };
   const full = p.cases.length >= LIMITS.cases;
@@ -140,6 +146,7 @@ function Design({ p, current, onPick, onChange }: { p: Record_; current?: Case; 
   return (
     <>
       <p>「何を送るか」と「どうなるはずか」を、テスト1件ごとに決めます。T1は見本です。期待結果は、ECUを動かす前に、仕様から求めます。</p>
+      {text.design && <p>{text.design}</p>}
       <Picker p={p} current={c} onPick={onPick} />
       <div className="choices">
         <button disabled={full} onClick={() => add()}>テストを足す</button>
@@ -155,22 +162,22 @@ function Design({ p, current, onPick, onChange }: { p: Record_; current?: Case; 
             // 行を消したとき、打ちかけの文字がほかの行に残らないよう、行数も鍵に入れる
             <div className="row" key={`${c.rows.length}-${i}`} role="group" aria-label={`${i + 1}行目`}>
               <span>{i + 1}.</span>
-              <select aria-label="フレームの種類" value={r.kind} onChange={(e) => row(i, { kind: e.target.value as Row['kind'] })}>
-                {KINDS.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+              <select aria-label="フレームの種類" value={r.kind} onChange={(e) => row(i, { kind: e.target.value })}>
+                {bench.kinds.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
               </select>
-              <NumberBox label="値" value={r.value} valid={(v) => Number.isInteger(v) && v >= 0 && v <= LIMITS.value} help={`0〜${LIMITS.value}の整数`} onChange={(v) => row(i, { value: v })} />
+              {!silent(bench, r) && <NumberBox label="値" value={r.value} valid={(v) => Number.isInteger(v) && v >= 0 && v <= bench.maxValue} help={`0〜${bench.maxValue}の整数`} onChange={(v) => row(i, { value: v })} />}
               <NumberBox label="回数" value={r.count} valid={(v) => Number.isInteger(v) && v >= 1 && v <= LIMITS.count} help={`1〜${LIMITS.count}の整数`} unit="回" onChange={(v) => row(i, { count: v })} />
               {c.rows.length > 1 && <button aria-label={`${i + 1}行目を消す`} onClick={() => edit({ rows: c.rows.filter((_, k) => k !== i) })}>消す</button>}
             </div>
           ))}
           <div className="choices"><button disabled={c.rows.length >= LIMITS.rows} onClick={() => edit({ rows: [...c.rows, { ...c.rows.at(-1)! }] })}>続けて送る信号を足す</button></div>
-          <NumberBox label="tickのずれ" value={c.tick} valid={validTick} help={`−${LIMITS.tick}〜${LIMITS.tick}、0.5きざみ`} unit="%" onChange={(v) => edit({ tick: v })} />
-          <h3>期待結果(最後のフレームの後)</h3>
+          {bench.tick && <NumberBox label="tickのずれ" value={c.tick} valid={validTick} help={`−${LIMITS.tick}〜${LIMITS.tick}、0.5きざみ`} unit="%" onChange={(v) => edit({ tick: v })} />}
+          <h3>期待結果({bench.moment})</h3>
           <div className="row">
-            <NumberBox label="温度" value={c.temp} valid={validTemp} help="数字で入力" unit="℃" onChange={(v) => edit({ temp: v })} onEmpty={() => edit({ temp: null })} />
+            <NumberBox label={bench.quantity} value={c.temp} valid={validTemp} help="数字で入力" unit={bench.unit} onChange={(v) => edit({ temp: v })} onEmpty={() => edit({ temp: null })} />
             <label>状態
               <select aria-label="状態" value={c.state} onChange={(e) => edit({ state: e.target.value as State })}>
-                {Object.entries(STATES).map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+                {Object.entries(bench.states).map(([k, name]) => <option key={k} value={k}>{name}</option>)}
               </select>
             </label>
           </div>
@@ -186,28 +193,28 @@ function Design({ p, current, onPick, onChange }: { p: Record_; current?: Case; 
   );
 }
 
-function Execute({ c, bugs, result, onResult, onDesign }: { c: Case; bugs: BugId[]; result?: Result; onResult: (r: Partial<Result>) => void; onDesign: () => void }) {
+function Execute({ bench, c, bugs, result, onResult, onDesign }: { bench: Bench; c: Case; bugs: string[]; result?: Result; onResult: (r: Partial<Result>) => void; onDesign: () => void }) {
   const want = expected(c);
-  const tx = useMemo(() => send(c), [c]);
-  const logs = useMemo(() => run(c, bugs), [c, bugs]);
+  const shots = useMemo(() => bench.send(c), [bench, c]);
+  const logs = useMemo(() => bench.ecu(shots, bugs), [bench, shots, bugs]);
   const [frame, setFrame] = useState(0);
-  const at = Math.min(frame, tx.frames.length - 1);
-  const shown = tx.frames[at];
+  const at = Math.min(frame, shots.length - 1);
+  const shown = shots[at];
   const plan = c.rows.flatMap((r) => Array.from({ length: r.count }, () => r));
   const length = shown.end - shown.start;
   return (
     <section className="wide case" aria-label={`T${c.id} の実行`}>
       <h3>T{c.id} {title(c)}</h3>
-      <ol>{steps(c).map((s, i) => <li key={i}>{s}</li>)}</ol>
+      <ol>{steps(bench, c).map((s, i) => <li key={i}>{s}</li>)}</ol>
       {!want ? (
-        <><p className="error">期待結果の温度が空です。実行する前に決めてください。</p><button onClick={onDesign}>設計に戻る</button></>
+        <><p className="error">期待結果の{bench.quantity}が空です。実行する前に決めてください。</p><button onClick={onDesign}>設計に戻る</button></>
       ) : !result ? (
-        <><p>期待結果: <strong>{show(want)}</strong></p><button className="primary" onClick={() => onResult({})}>実行する</button></>
+        <><p>期待結果: <strong>{show(bench, want)}</strong></p><button className="primary" onClick={() => onResult({})}>実行する</button></>
       ) : (
         <>
           <dl className="compare2" data-testid="outcome">
-            <div><dt>期待結果</dt><dd>{show(want)}</dd></div>
-            <div><dt>実際の結果</dt><dd>{show(logs.at(-1)!)}</dd></div>
+            <div><dt>期待結果</dt><dd>{show(bench, want)}</dd></div>
+            <div><dt>実際の結果</dt><dd>{show(bench, logs.at(-1)!)}</dd></div>
           </dl>
           <div className="choices" role="group" aria-label="合否">
             {(['pass', 'fail'] as const).map((v) => <button key={v} aria-pressed={result.verdict === v} onClick={() => onResult({ verdict: v })}>{VERDICT[v]}</button>)}
@@ -216,20 +223,20 @@ function Execute({ c, bugs, result, onResult, onDesign }: { c: Case; bugs: BugId
           <h3>モニターの記録</h3>
           <div className="scroller">
             <table>
-              <thead><tr><th>フレーム</th><th>送った信号</th><th>温度</th><th>状態</th></tr></thead>
+              <thead><tr><th>{bench.slot}</th><th>送った信号</th><th>{bench.quantity}</th><th>状態</th></tr></thead>
               <tbody>
                 {logs.map((l, i) => (
                   <tr key={i} className={i === at ? 'on' : ''}>
-                    <td><button aria-pressed={i === at} aria-label={`${i + 1}番目のフレームの波形を見る`} onClick={() => setFrame(i)}>{i + 1}</button></td>
-                    <td>{kindName(plan[i].kind)}(値{plan[i].value})</td><td>{l.temp.toFixed(1)}℃</td><td>{STATES[l.state]}</td>
+                    <td><button aria-pressed={i === at} aria-label={`${i + 1}番目の${bench.slot}の波形を見る`} onClick={() => setFrame(i)}>{i + 1}</button></td>
+                    <td>{kindOf(bench, plan[i])[1]}{!silent(bench, plan[i]) && `(値${plan[i].value})`}</td><td>{amount(bench, l.temp)}</td><td>{bench.states[l.state]}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <h3>オシロスコープ({at + 1}番目のフレーム)</h3>
+          <h3>オシロスコープ({at + 1}番目の{bench.slot})</h3>
           <div className="bench">
-            <Scope key={at} tx={tx} at={at} home={[shown.start - length * 0.04, shown.start + length * 1.04]} />
+            <Scope key={at} shot={shown} scale={bench.scale} home={[shown.start - length * 0.04, shown.start + length * 1.04]} />
           </div>
         </>
       )}
@@ -237,17 +244,18 @@ function Execute({ c, bugs, result, onResult, onDesign }: { c: Case; bugs: BugId
   );
 }
 
-function Scope({ tx, at, home }: { tx: ReturnType<typeof send>; at: number; home: [number, number] }) {
+function Scope({ shot, scale, home }: { shot: Shot; scale: Bench['scale']; home: [number, number] }) {
   const [selected, setSelected] = useState<string | null>(null);
-  return <Wave signal={tx.signal} segments={tx.frames[at].segments} home={home} unit={{ name: 'tick', us: 3 }} selected={selected} onSelect={setSelected} />;
+  return <Wave signal={shot.signal} segments={shot.segments} stuff={shot.stuff} home={home} unit={scale} selected={selected} onSelect={setSelected} />;
 }
 
-function Reports({ cases, bugs, name, results, onResult }: { cases: Case[]; bugs: BugId[]; name: string; results: Record<string, Result>; onResult: (id: number, r: Partial<Result>) => void }) {
+function Reports({ bench, cases, bugs, name, results, onResult }: { bench: Bench; cases: Case[]; bugs: string[]; name: string; results: Record<string, Result>; onResult: (id: number, r: Partial<Result>) => void }) {
+  const { text } = bench;
   if (!cases.length) return <p>まだ、不合格にしたテストがありません。不合格があれば、ここで報告を書きます。すべて合格なら、「振り返る」へ進んでください。</p>;
   return (
     <>
       <p>読んだ人が、同じことをもう一度起こせるように書きます。手順と結果は記録から写してあります。根拠の仕様と、何が起きたかの要約を足してください。</p>
-      <p className="muted">原因の推測は、事実と分けて書きます。「CRCの処理が悪い」ではなく「CRC不一致のフレームの後、温度が変わった」のように、見えたことを書きます。</p>
+      <p className="muted">原因の推測は、事実と分けて書きます。「CRCの処理が悪い」ではなく「CRC不一致のフレームの後、値が変わった」のように、見えたことを書きます。</p>
       {cases.map((c) => (
         <section key={c.id} className="wide case" aria-label={`T${c.id} の報告`}>
           <h3>T{c.id} {title(c)}</h3>
@@ -260,9 +268,9 @@ function Reports({ cases, bugs, name, results, onResult }: { cases: Case[]; bugs
           </label>
           <dl className="compare2">
             <div><dt>テスト対象</dt><dd>ECU {name}</dd></div>
-            <div><dt>手順</dt><dd><ol>{steps(c).map((s, i) => <li key={i}>{s}</li>)}</ol></dd></div>
-            <div><dt>期待</dt><dd>{show(expected(c)!)}</dd></div>
-            <div><dt>実際</dt><dd>{show(final(c, bugs))}</dd></div>
+            <div><dt>手順</dt><dd><ol>{steps(bench, c).map((s, i) => <li key={i}>{s}</li>)}</ol></dd></div>
+            <div><dt>期待</dt><dd>{show(bench, expected(c)!)}</dd></div>
+            <div><dt>実際</dt><dd>{show(bench, final(bench, c, bugs))}</dd></div>
           </dl>
         </section>
       ))}
@@ -270,19 +278,20 @@ function Reports({ cases, bugs, name, results, onResult }: { cases: Case[]; bugs
   );
 }
 
-function Review({ p, bugs, name, results }: { p: Record_; bugs: BugId[]; name: string; results: Record<string, Result> }) {
+function Review({ bench, p, bugs, name, results }: { bench: Bench; p: Record_; bugs: string[]; name: string; results: Record<string, Result> }) {
+  const { text } = bench;
   const [open, setOpen] = useState(false);
   const [retest, setRetest] = useState(false);
   const rows = useMemo(() => p.cases.map((c) => {
-    const log = run(c, []);
+    const log = run(bench, c, []);
     const right: Log = log.at(-1)!;
-    const actual = final(c, bugs);
-    return { c, log, right, actual, kills: kills(c), want: expected(c) };
-  }), [p.cases, bugs]);
+    const actual = final(bench, c, bugs);
+    return { c, log, right, actual, kills: kills(bench, c), want: expected(c) };
+  }), [bench, p.cases, bugs]);
   const done = rows.filter((r) => results[r.c.id]?.verdict);
   /** 期待結果が仕様どおりで、実際との違いを不合格にできたテスト */
-  const caught = (r: (typeof rows)[number]) => results[r.c.id]?.verdict === 'fail' && !!r.want && same(r.want, r.right) && !same(r.actual, r.right);
-  const foundBy = (b: BugId) => done.filter((r) => caught(r) && r.kills.includes(b));
+  const caught = (r: (typeof rows)[number]) => results[r.c.id]?.verdict === 'fail' && !!r.want && same(bench, r.want, r.right) && !same(bench, r.actual, r.right);
+  const foundBy = (b: string) => done.filter((r) => caught(r) && r.kills.includes(b));
   if (!done.length) return <p>判定したテストがまだありません。「実行して判定する」で合否を付けると、ここで答え合わせができます。</p>;
   const found = bugs.filter((b) => foundBy(b).length);
   return (
@@ -314,13 +323,13 @@ function Review({ p, bugs, name, results }: { p: Record_; bugs: BugId[]; name: s
           <section className="wide" aria-label="テストごとの答え">
             <h3>期待結果と合否</h3>
             {done.map((r) => {
-              const wantRight = same(r.want!, r.right);
-              const verdictRight = (results[r.c.id].verdict === 'pass') === same(r.want!, r.actual);
+              const wantRight = same(bench, r.want!, r.right);
+              const verdictRight = (results[r.c.id].verdict === 'pass') === same(bench, r.want!, r.actual);
               return (
                 <details key={r.c.id}>
                   <summary>T{r.c.id} {title(r.c)}: 期待結果 <span className={wantRight ? 'pass' : 'error'}>{wantRight ? '仕様どおり' : '仕様と違う'}</span>、合否 <span className={verdictRight ? 'pass' : 'error'}>{verdictRight ? '正しい' : '違う'}</span></summary>
-                  <p>{wantRight ? '' : `あなたの期待結果は${show(r.want!)}ですが、仕様では${show(r.right)}です。`}{verdictRight ? '' : `期待結果(${show(r.want!)})と実際の結果(${show(r.actual)})は、${same(r.want!, r.actual) ? '同じなので合格' : '違うので不合格'}です。`}仕様どおりのECUの動き:</p>
-                  <ol>{r.log.map((l, i) => <li key={i}>{l.note}({show(l)})</li>)}</ol>
+                  <p>{wantRight ? '' : `あなたの期待結果は${show(bench, r.want!)}ですが、仕様では${show(bench, r.right)}です。`}{verdictRight ? '' : `期待結果(${show(bench, r.want!)})と実際の結果(${show(bench, r.actual)})は、${same(bench, r.want!, r.actual) ? '同じなので合格' : '違うので不合格'}です。`}仕様どおりのECUの動き:</p>
+                  <ol>{r.log.map((l, i) => <li key={i}>{l.note}({show(bench, l)})</li>)}</ol>
                 </details>
               );
             })}
@@ -329,8 +338,8 @@ function Review({ p, bugs, name, results }: { p: Record_; bugs: BugId[]; name: s
             <h3>テストの抜け</h3>
             <p>この仕様で試したい観点です。○は、判定したテストで確かめられているもの。この版に不具合が無い観点も、次の版では壊れるかもしれません。</p>
             <ul className="views">
-              {BUG_IDS.map((b) => {
-                const by = done.filter((r) => r.kills.includes(b) && same(r.want!, r.right));
+              {Object.keys(text.bugs).map((b) => {
+                const by = done.filter((r) => r.kills.includes(b) && same(bench, r.want!, r.right));
                 return <li key={b}><strong className={by.length ? 'pass' : 'error'}>{by.length ? '○' : '—'}</strong> {text.bugs[b].spec} {text.bugs[b].view}{by.length ? `(${by.map((r) => `T${r.c.id}`).join('、')})` : `。例: ${text.bugs[b].how}`}</li>;
               })}
             </ul>
@@ -342,7 +351,7 @@ function Review({ p, bugs, name, results }: { p: Record_; bugs: BugId[]; name: s
               <div className="scroller">
                 <table>
                   <thead><tr><th>テスト</th><th>期待</th><th>直った版</th><th>結果</th></tr></thead>
-                  <tbody>{done.map((r) => <tr key={r.c.id}><td>T{r.c.id}</td><td>{show(r.want!)}</td><td>{show(r.right)}</td><td>{same(r.want!, r.right) ? <span className="pass">合格</span> : <span className="error">不合格。期待を見直す</span>}</td></tr>)}</tbody>
+                  <tbody>{done.map((r) => <tr key={r.c.id}><td>T{r.c.id}</td><td>{show(bench, r.want!)}</td><td>{show(bench, r.right)}</td><td>{same(bench, r.want!, r.right) ? <span className="pass">合格</span> : <span className="error">不合格。期待を見直す</span>}</td></tr>)}</tbody>
                 </table>
               </div>
             )}

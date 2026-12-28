@@ -129,9 +129,54 @@ test('期待結果が空なら実行できない。不正な値は受け付け�
   await expect(button(page, '実行する')).toBeVisible();
 });
 
-test('ほかの方式では、SENTのテスト体験へ案内する', async ({ page }) => {
-  await page.goto('./#can/practice');
-  await expect(page.getByRole('heading', { name: 'CANのテスト体験は準備中です' })).toBeVisible();
-  await button(page, 'SENTのテスト体験を開く').click();
+test('CAN: 送らない周期、カウンター、途絶のテストを作り、不具合を見つける。SENTの記録とは混ざらない', async ({ page }) => {
+  await page.goto('./#sent/practice');
+  await step(page, 'テストを設計する');
+  await page.getByLabel('テストの名前').fill('SENTのテスト');
+  await page.getByRole('group', { name: '通信方式' }).getByRole('button', { name: 'CAN', exact: true }).click();
+  await expect(page.getByText('車速を表示するメーターECU')).toBeVisible();
+  await fits(page);
+  await step(page, '仕様を読む');
+  await expect(page.getByText('C5 途絶')).toBeVisible();
+  await step(page, 'テストを設計する');
+  await expect(page.getByLabel('テストの名前')).toHaveValue('通常の速度を受け取る');
+  await expect(page.getByLabel('tickのずれ')).toHaveCount(0);
+  await button(page, 'テストを足す').click();
+  await page.getByLabel('テストの名前').fill('約500ms届かない');
+  await button(page, '続けて送る信号を足す').click();
+  const row = page.getByRole('group', { name: '2行目', exact: true });
+  await row.getByLabel('フレームの種類').selectOption({ label: '送らない' });
+  await expect(row.getByLabel('値')).toHaveCount(0);
+  await row.getByLabel('回数').fill('4');
+  await page.getByLabel('速度').fill('0');
+  await page.getByLabel('状態', { exact: true }).selectOption({ label: '途絶' });
+  await fits(page);
+  await step(page, '実行して判定する');
+  await execute(page, 1, '60.00km/h、正常', '合格');
+  await execute(page, 2, '60.00km/h、正常', '不合格');
+  await expect(page.getByText('何も送らない周期を4回はさむ')).toBeVisible();
+  await expect(page.getByTestId('wave')).toBeVisible();
+  await button(page, '5番目の周期の波形を見る').click();
+  await expect(page.getByText('オシロスコープ(5番目の周期)')).toBeVisible();
+  await fits(page);
+  await step(page, '不具合を報告する');
+  await page.getByLabel('根拠の仕様').selectOption('C5');
+  await page.reload();
+  await step(page, '振り返る');
+  await button(page, '答え合わせをする').click();
+  const answer = page.getByRole('region', { name: '不具合の答え' });
+  await expect(answer).toContainText('2件のうち、1件を見つけました');
+  await expect(answer).not.toContainText('根拠の仕様が違います');
+  await page.getByText(/^T2 約500ms/).click();
+  await expect(page.getByText(/450msを超えたので、途絶にする/)).toBeVisible();
+  await page.getByRole('group', { name: '通信方式' }).getByRole('button', { name: 'SENT', exact: true }).click();
+  await step(page, 'テストを設計する');
+  await expect(page.getByLabel('テストの名前')).toHaveValue('SENTのテスト');
+});
+
+test('まだ無い方式では、使えるテスト体験へ案内する', async ({ page }) => {
+  await page.goto('./#lin/practice');
+  await expect(page.getByRole('heading', { name: 'LINのテスト体験は準備中です' })).toBeVisible();
+  await button(page, 'CANのテスト体験を開く').click();
   await expect(page.getByRole('heading', { name: '仕事の流れ' })).toBeVisible();
 });

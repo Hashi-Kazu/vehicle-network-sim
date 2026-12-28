@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { EMPTY, IDS, intact, load, parse, serialize, store, STORAGE_KEY, type ProtocolId, type Saved } from './core/save';
 import type { Config } from './core/types';
+import { CAN_BENCH } from './practice/can';
+import { SENT_BENCH } from './practice/sent';
 import { NAMES, PROTOCOLS } from './protocols';
 import { Basics } from './ui/Basics';
 import { HelpDialog } from './ui/Help';
@@ -139,8 +141,13 @@ export default function App() {
       ) : !protocol ? (
         <main className="panel soon"><h2>{NAMES[id]}は準備中です</h2><p>できあがった方式から順に公開しています。</p></main>
       ) : view === 'practice' ? (
-        id === 'sent' ? <Practice key={start.key} value={saved.practice} onChange={(practice) => setSaved((s) => ({ ...s, practice }))} /> : (
-          <main className="panel soon"><h2>{NAMES[id]}のテスト体験は準備中です</h2><p>いまは、SENTのテスト体験を使えます。</p><p><button onClick={() => go('sent', 'practice')}>SENTのテスト体験を開く</button></p></main>
+        id === 'sent' ? <Practice key={`sent-${start.key}`} bench={SENT_BENCH} value={saved.practice} onChange={(practice) => setSaved((s) => ({ ...s, practice }))} />
+        : id === 'can' ? <Practice key={`can-${start.key}`} bench={CAN_BENCH} value={saved.practiceCan} onChange={(practiceCan) => setSaved((s) => ({ ...s, practiceCan }))} /> : (
+          <main className="panel soon">
+            <h2>{NAMES[id]}のテスト体験は準備中です</h2>
+            <p>いまは、SENTとCANのテスト体験を使えます。</p>
+            <div className="choices">{(['sent', 'can'] as const).map((x) => <button key={x} onClick={() => go(x, 'practice')}>{NAMES[x]}のテスト体験を開く</button>)}</div>
+          </main>
         )
       ) : view === 'lesson' ? (
         <Lessons

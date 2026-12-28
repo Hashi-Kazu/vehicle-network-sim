@@ -1,13 +1,24 @@
 import { describe, expect, test } from 'vitest';
-import data from '../src/data/practice.json';
+import data from '../src/data/practice-sent.json';
 import { parse, serialize, EMPTY } from '../src/core/save';
-import { BUG_IDS, BUILDS, final, KINDS, kills, run, send, SPEC, type BugId, type Row, type Stimulus } from '../src/practice/ecu';
-import { editCase, FIRST, nextId, practiceOf, removeCase, START, type Practice } from '../src/practice/record';
+import * as bench from '../src/practice/bench';
+import type { Row, Stimulus } from '../src/practice/bench';
+import { editCase, nextId, practiceOf as readPractice, removeCase, startOf, type Practice } from '../src/practice/record';
+import { SENT_BENCH as B, SPEC } from '../src/practice/sent';
+
+type BugId = keyof typeof data.bugs;
+const BUG_IDS = Object.keys(data.bugs) as BugId[];
+const { builds: BUILDS, kinds: KINDS, first: FIRST, send } = B;
+const START = startOf(B);
+const final = (s: Stimulus, bugs: string[]) => bench.final(B, s, bugs);
+const run = (s: Stimulus, bugs: string[]) => bench.run(B, s, bugs);
+const kills = (s: Stimulus) => bench.kills(B, s);
+const practiceOf = (x: unknown) => readPractice(x, B);
 
 const ok = (count: number, value = 650): Row => ({ kind: 'ok', count, value });
 const ng = (count: number, value = 1000, kind: Row['kind'] = 'crc'): Row => ({ kind, count, value });
 const S = (rows: Row[], tick = 0): Stimulus => ({ rows, tick });
-const out = (s: Stimulus, bugs: BugId[] = []) => { const { temp, state } = final(s, bugs); return [Number(temp.toFixed(2)), state]; };
+const out = (s: Stimulus, bugs: string[] = []) => { const { temp, state } = final(s, bugs); return [Number(temp.toFixed(2)), state]; };
 
 describe('仕様どおりのECU(期待値は、画面の仕様の文章から手で求めた)', () => {
   test.each([
@@ -46,7 +57,7 @@ describe('仕様どおりのECU(期待値は、画面の仕様の文章から手
     }
   });
   test('1フレームは300 tick(900us)', () => {
-    for (const f of send(S([ok(2, 0), ok(2, 1900), ng(1)])).frames) expect(f.end - f.start).toBeCloseTo(900, 6);
+    for (const f of send(S([ok(2, 0), ok(2, 1900), ng(1)]))) expect(f.end - f.start).toBeCloseTo(900, 6);
   });
 });
 
@@ -70,7 +81,7 @@ describe('不具合', () => {
     expect(kills(S([ok(1, 650), ng(1, 650)]))).not.toContain('use-bad');
   });
   test('どの版の不具合も、ほかの不具合に隠れずに、教材の見つけ方で見つかる', () => {
-    for (const b of BUILDS) for (const id of b.bugs) expect(out(HOW[id], b.bugs), `${b.name} ${id}`).not.toEqual(out(HOW[id]));
+    for (const b of BUILDS) for (const id of b.bugs as BugId[]) expect(out(HOW[id], b.bugs), `${b.name} ${id}`).not.toEqual(out(HOW[id]));
     expect(BUILDS.some((b) => !b.bugs.length)).toBe(true);
   });
   test('仕様の文章の数字が、ECUの数字と合う', () => {
