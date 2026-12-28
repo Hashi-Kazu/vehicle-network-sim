@@ -186,6 +186,28 @@ tr.on { background: var(--tint); }
 .terms > div { display: grid; grid-template-columns: 14em minmax(0, 1fr); gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); }
 .terms small { display: block; font-weight: 400; color: var(--soft); }
 
+/* テスト体験 */
+.practice article > section.wide, .practice .case { max-width: none; width: 100%; justify-items: stretch; }
+.practice article > section > button, .practice .case > button { justify-self: start; }
+.practice ol { margin: 0; padding-left: 1.7em; }
+.practice td:nth-child(4) { white-space: nowrap; }
+.practice .target { display: grid; justify-items: stretch; margin-top: 6px; }
+.practice .case { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.practice label.wide input { flex: 1; min-width: 0; }
+.practice .row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.practice .field > label { font-size: inherit; color: inherit; }
+.practice .field input { width: 72px; }
+.practice .choices small { margin-left: 6px; font-weight: 400; color: var(--soft); }
+.practice .choices button { min-height: 32px; }
+.benchmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; list-style: none; }
+.learn .benchmap { padding: 0; }
+.benchmap li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.benchmap strong { display: block; }
+.specs, .compare2 { display: grid; }
+.specs > div, .compare2 > div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); }
+.book { background: var(--tint); border-radius: 8px; padding: 6px 12px; }
+.learn .views { list-style: none; padding: 0; }
+
 /* 使い方 */
 .help { border: 0; border-radius: 12px; padding: 0; width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 32px); color: inherit; background: var(--card); }
 .help::backdrop { background: rgb(18 28 42 / 0.55); }
@@ -216,7 +238,7 @@ tr.on { background: var(--tint); }
   .learn article { padding: 12px; }
   .checks li > button { grid-template-columns: 6.6em minmax(0, 1fr); }
   .checks .value { grid-column: 2; }
-  .terms > div, .help dl > div { grid-template-columns: 1fr; gap: 0; }
+  .terms > div, .specs > div, .compare2 > div, .help dl > div { grid-template-columns: 1fr; gap: 0; }
   .segments { max-height: 188px; }
 }
 @media (pointer: coarse) {

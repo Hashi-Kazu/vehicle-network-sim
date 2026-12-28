@@ -144,6 +144,8 @@ export interface Run {
   from: number;
   length: number;
   count: number;
+  /** フレームごとに、送るデータと起こす異常を決める。テスト体験で使う(SENTだけ) */
+  plan?: { data: number[]; fault: string | null }[];
 }
 
 export interface Protocol {

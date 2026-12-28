@@ -24,11 +24,12 @@ function transmit(c: Config, run: Run): Transmission {
   pen.hold(HIGH, nominal * 12);
 
   for (let n = 0; n < run.count; n++) {
-    const faulty = !!run.fault && n >= run.from && n < run.from + run.length;
-    const fault = faulty ? run.fault : null;
+    const plan = run.plan?.[n];
+    const fault = plan ? plan.fault : n >= run.from && n < run.from + run.length ? run.fault : null;
+    const faulty = !!fault;
     const extra = fault === 'tick-over' ? 22 : fault === 'sync-range' ? 30 : fault === 'sync-step' ? 3 : 0;
     const tick = nominal * (1 + Number(c.tickError) / 100) * (1 + extra / 100);
-    const data = dataAt(c, n);
+    const data = plan?.data ?? dataAt(c, n);
     const [b3, b2] = slowBits.length ? slowBits[n % slowBits.length] : [0, 0];
     const status = b3 * 8 + b2 * 4 + (Number(c.status) & 3);
     const mode = c.crcMode as CrcMode;

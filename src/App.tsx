@@ -5,9 +5,10 @@ import { NAMES, PROTOCOLS } from './protocols';
 import { HelpDialog } from './ui/Help';
 import { Lab, type Start } from './ui/Lab';
 import { Lessons, Quizzes, Reference } from './ui/Learn';
+import { Practice } from './ui/Practice';
 
-type View = 'lab' | 'lesson' | 'quiz' | 'reference';
-const VIEWS: [View, string][] = [['lab', '実験'], ['lesson', 'レッスン'], ['quiz', 'クイズ'], ['reference', '比較・用語']];
+type View = 'lab' | 'lesson' | 'quiz' | 'practice' | 'reference';
+const VIEWS: [View, string][] = [['lab', '実験'], ['lesson', 'レッスン'], ['quiz', 'クイズ'], ['practice', 'テスト体験'], ['reference', '比較・用語']];
 const NOTICE = '学習用ツールであり、規格への適合を証明するものではありません';
 
 /** 端末の時刻での日付 */
@@ -115,7 +116,7 @@ export default function App() {
           <button
             onClick={() => {
               menu.current?.hidePopover();
-              if (confirm('学習の進み具合、原本との照合の記録、入力した設定をすべて消します。元に戻せません。')) {
+              if (confirm('学習の進み具合、テスト体験の記録、原本との照合の記録、入力した設定をすべて消します。元に戻せません。')) {
                 setSaved(EMPTY);
                 setStart((s) => ({ key: s.key + 1, value: null }));
               }
@@ -132,6 +133,10 @@ export default function App() {
 
       {view === 'reference' ? <Reference /> : !protocol ? (
         <main className="panel soon"><h2>{NAMES[id]}は準備中です</h2><p>できあがった方式から順に公開しています。</p></main>
+      ) : view === 'practice' ? (
+        id === 'sent' ? <Practice key={start.key} value={saved.practice} onChange={(practice) => setSaved((s) => ({ ...s, practice }))} /> : (
+          <main className="panel soon"><h2>{NAMES[id]}のテスト体験は準備中です</h2><p>いまは、SENTのテスト体験を使えます。</p><p><button onClick={() => go('sent', 'practice')}>SENTのテスト体験を開く</button></p></main>
+        )
       ) : view === 'lesson' ? (
         <Lessons
           key={id}
